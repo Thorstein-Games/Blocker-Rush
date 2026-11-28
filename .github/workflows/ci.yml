@@ -16,14 +16,15 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
-          cache: npm
-      - run: npm ci
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
       # The megingjord drift check skips here (megingjord isn't checked out);
-      # it still runs locally via `npm run verify`.
-      - run: npm run verify
+      # it still runs locally via `pnpm verify`.
+      - run: pnpm verify
 
   e2e:
     runs-on: ubuntu-24.04
@@ -41,29 +42,26 @@ jobs:
           repository: Thorstein-Games/megingjord
           token: ${{ secrets.MEGINGJORD_TOKEN }}
           path: megingjord
-      - if: env.HAS_MEGINGJORD == 'true'
-        uses: pnpm/action-setup@v4
-        with:
-          version: 10
-      # Blocker-Rush pins Node 20 and megingjord Node 24; 22 runs both.
+      # Both this repo and megingjord run on Node 24.
+      - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
       - if: env.HAS_MEGINGJORD == 'true'
         run: pnpm install --frozen-lockfile
         working-directory: megingjord
       # No --with-deps: Ubuntu 24.04 runners already have Chromium's libraries,
       # and its apt step sometimes takes 7+ minutes.
-      - run: npx playwright install chromium
+      - run: pnpm exec playwright install chromium
         working-directory: apps/web
-      - run: npm run test:e2e
+      - run: pnpm test:e2e
         env:
           MEGINGJORD_DIR: ${{ github.workspace }}/megingjord
           E2E_NO_MEGINGJORD: ${{ env.HAS_MEGINGJORD != 'true' && '1' || '' }}
       # Production build: the offline service worker only registers there.
-      - run: npm run test:e2e:prod
+      - run: pnpm test:e2e:prod
       - if: failure()
         uses: actions/upload-artifact@v4
         with:

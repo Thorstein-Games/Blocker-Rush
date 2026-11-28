@@ -4,20 +4,20 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-Blocker Rush is a block-placement puzzle game: fit 9 pieces (29 cells) into a 6×6 board with 7 blockers. This repo is an npm workspaces monorepo (Node 20, see `.nvmrc`) containing only the client; multiplayer is served by the separate `megingjord` Colyseus server (room `blocker_rush`, `BlockerRushRoom`), reached via `NEXT_PUBLIC_GAME_SERVER_URL` (dev always uses `ws://localhost:2567`).
+Blocker Rush is a block-placement puzzle game: fit 9 pieces (29 cells) into a 6×6 board with 7 blockers. This repo is a pnpm workspace monorepo (`pnpm-workspace.yaml`, Node 24, see `.nvmrc`) containing only the client; multiplayer is served by the separate `megingjord` Colyseus server (room `blocker_rush`, `BlockerRushRoom`), reached via `NEXT_PUBLIC_GAME_SERVER_URL` (dev always uses `ws://localhost:2567`).
 
 ## Commands
 
 ```bash
-npm run verify           # typecheck + lint + unit tests + megingjord drift check (~6s, no servers) — run before committing
-npm test                 # unit tests only (vitest, all workspaces)
-npm run test:e2e         # Playwright suite; starts megingjord + Next itself (~50s). E2E_NO_MEGINGJORD=1 runs only single-player specs
-npm run test:e2e:prod    # *.prod.spec.ts against a production build on :3300 (offline/service worker, manifest)
-npm run dev              # Next.js dev server on :3000
-npm run sync:megingjord  # copy shared/protocol into megingjord after changing them
+pnpm verify           # typecheck + lint + unit tests + megingjord drift check (~6s, no servers) — run before committing
+pnpm test             # unit tests only (vitest, all workspaces)
+pnpm test:e2e         # Playwright suite; starts megingjord + Next itself (~50s). E2E_NO_MEGINGJORD=1 runs only single-player specs
+pnpm test:e2e:prod    # *.prod.spec.ts against a production build on :3300 (offline/service worker, manifest)
+pnpm dev              # Next.js dev server on :3000
+pnpm sync:megingjord  # copy shared/protocol into megingjord after changing them
 ```
 
-Single test file: `npx vitest run tests/solver.test.ts` from `packages/shared` (or `apps/web`). Lint currently reports only pre-existing warnings; don't treat those as failures.
+Single test file: `pnpm exec vitest run tests/solver.test.ts` from `packages/shared` (or `apps/web`). Lint currently reports only pre-existing warnings; don't treat those as failures.
 
 ## Layout
 
@@ -35,17 +35,17 @@ Single test file: `npx vitest run tests/solver.test.ts` from `packages/shared` (
   - Tutorial (`lib/tour.ts`, overlay in `lib/tutorial.ts`): the first visit to a single-player page (`GameHeader`, any mode but multiplayer) opens three skippable steps over the real page: the tray (`.pieces-area`; pick a piece, tap it again or Rotate/Flip to turn it, with a looping picture of a piece being rotated and flipped), the board (`.board`; tap to place, it covers the tapped square, with a picture of a tap dropping a piece), then the header buttons. The pictures are CSS-only (`TURN_ART`, `PLACE_ART`) and hold still with reduced motion. It shows once (`blockerRush.tutorial`), never to players with saved stats or history (`playedBefore`). "Show the tutorial" in How to Play replays it. `tutorial.ts` is the same file in every Thorstein Games repo (keep the copies in step): up to 3 steps, Skip / × / Escape / a tap outside close it (a tap on the highlighted part goes to the next step), demo steps keep Next quiet until the player has done the thing and can move on by themselves (`done(message, { advance: true })`), off-screen targets are scrolled to smoothly (after a second on opening, so the page is seen first), shadow DOM, keys never reach the game while it's open, and it never opens by itself for automated browsers (`navigator.webdriver`) unless a test sets `window.__tutorialAuto = true` first (`e2e/tutorial.spec.ts` does).
   - `components/multiplayer/useMultiplayerSocket.ts` — Colyseus connection and actions. If the lobby can't connect it sets `lobbyOffline`, and the landing page shows a Retry (`retryLobby`) and disables joining. The landing page starts from the shared `playerName` (see the hub's CLAUDE.md) and writes it back. Server-message state transitions are pure reducers in `multiplayerReducers.ts` (unit-tested); state shape in `multiplayerTypes.ts`; client/URL/seat-reservation shim in `colyseusClient.ts`.
 
-Workspace packages export their TypeScript `src` directly; no build step is needed for the web app to consume them.
+Workspace packages export their TypeScript `src` directly; no build step is needed for the web app to consume them. They depend on each other as `workspace:*`, and each package that runs `tsc` lists `typescript` itself (pnpm doesn't hoist the app's copy to them).
 
 ## Megingjord coupling (read before touching shared/protocol)
 
-megingjord can't depend on this repo, so `scripts/sync-megingjord.mjs` writes generated copies into `megingjord/src/games/blocker-rush/{shared,protocol}/` (shared minus client-only `solver`/`puzzle`/`share`). After editing `packages/shared` or `packages/protocol`, run `npm run sync:megingjord` and typecheck megingjord (`pnpm typecheck` there). `verify` fails if the copy is stale; it skips the check if megingjord isn't checked out at `../megingjord` (override with `MEGINGJORD_DIR`).
+megingjord can't depend on this repo, so `scripts/sync-megingjord.mjs` writes generated copies into `megingjord/src/games/blocker-rush/{shared,protocol}/` (shared minus client-only `solver`/`puzzle`/`share`). After editing `packages/shared` or `packages/protocol`, run `pnpm sync:megingjord` and typecheck megingjord (`pnpm typecheck` there). `verify` fails if the copy is stale; it skips the check if megingjord isn't checked out at `../megingjord` (override with `MEGINGJORD_DIR`).
 
 To add or change a message: edit `packages/protocol/src/messages.ts`, sync, then update the handler in `BlockerRushRoom.ts` (it sends via typed `emit`/`sendTo`) and in `useMultiplayerSocket.ts` + `multiplayerReducers.ts` here. A mismatch fails typecheck on whichever side is out of date.
 
 ## Puzzle dataset
 
-`packages/shared/src/data/puzzles.v1.sample.json` (committed, ~1MB, 2000 puzzles per difficulty) is the source of truth. The app and server load `puzzles.v1.compact.json` instead (~140KB, `"<id>:<solutionCount>"` strings grouped by difficulty in sample order), which `node packages/shared/scripts/compact-puzzles.js` derives from the sample; a unit test fails if they drift. Both are hidden from search by `.ignore`; grep them with `rg --no-ignore-dot`. The sample is derived from `fullpuzzles.v1.json` (gitignored): `npm run gen-puzzles` builds the full set (slow, multi-worker), then `npm run refresh-samples` samples it and rewrites the compact copy. Sample order matters: the daily puzzle is a seeded index into each difficulty's list. Difficulty = solution count: insane 1–3, hard 4–10, medium 11–50, easy 51+ (the solver caps at 51). Those ranges are duplicated in `generate-puzzles.js` and `difficulty.ts`, so change both together. Unit tests check that every puzzle's id, blockers and difficulty are consistent.
+`packages/shared/src/data/puzzles.v1.sample.json` (committed, ~1MB, 2000 puzzles per difficulty) is the source of truth. The app and server load `puzzles.v1.compact.json` instead (~140KB, `"<id>:<solutionCount>"` strings grouped by difficulty in sample order), which `node packages/shared/scripts/compact-puzzles.js` derives from the sample; a unit test fails if they drift. Both are hidden from search by `.ignore`; grep them with `rg --no-ignore-dot`. The sample is derived from `fullpuzzles.v1.json` (gitignored): `pnpm gen-puzzles` builds the full set (slow, multi-worker), then `pnpm refresh-samples` samples it and rewrites the compact copy. Sample order matters: the daily puzzle is a seeded index into each difficulty's list. Difficulty = solution count: insane 1–3, hard 4–10, medium 11–50, easy 51+ (the solver caps at 51). Those ranges are duplicated in `generate-puzzles.js` and `difficulty.ts`, so change both together. Unit tests check that every puzzle's id, blockers and difficulty are consistent.
 
 ## Shared Thorstein Games bar and footer
 
@@ -69,8 +69,8 @@ Plausible, off unless `NEXT_PUBLIC_PLAUSIBLE_DOMAIN` is set at build time (not s
 
 ## CI
 
-`.github/workflows/ci.yml` runs `npm run verify` and the Playwright suite on every PR. megingjord is private: the e2e job checks it out only if the repo has a `MEGINGJORD_TOKEN` secret, and otherwise runs with `E2E_NO_MEGINGJORD=1`. The megingjord drift check doesn't run in CI.
+`.github/workflows/ci.yml` runs `pnpm verify` and the Playwright suite on every PR. megingjord is private: the e2e job checks it out only if the repo has a `MEGINGJORD_TOKEN` secret, and otherwise runs with `E2E_NO_MEGINGJORD=1`. The megingjord drift check doesn't run in CI.
 
 `.impeccable/` holds Impeccable design-critique snapshots (the skill lives in the thorstein-games-website repo); it skips the Netlify build too.
 
-Netlify builds the site from `main` (settings in the Netlify UI). `netlify.toml` holds only an `ignore` command: pushes that change just docs, tests (`*.test.ts(x)`, `e2e/`, `packages/shared/tests/`), CI, dev scripts or tool settings skip the Netlify build, to save build credits. Paths in it are repo-root based (`:/`); add new test-only paths there. Anything else, including `package.json`, still builds.
+Netlify builds the site from `main` (base and publish directory in the Netlify UI). `netlify.toml` holds the build command (`pnpm --filter blocker-rush-web build`, which overrides the UI's) and an `ignore` command: pushes that change just docs, tests (`*.test.ts(x)`, `e2e/`, `packages/shared/tests/`), CI, dev scripts or tool settings skip the Netlify build, to save build credits. Paths in it are repo-root based (`:/`); add new test-only paths there. Anything else, including `package.json`, still builds.

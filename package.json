@@ -2,23 +2,23 @@
   "name": "blocker-rush",
   "private": true,
   "version": "0.1.0",
-  "workspaces": [
-    "apps/*",
-    "packages/*"
-  ],
   "scripts": {
-    "dev": "npm run dev -w apps/web",
-    "build": "npm run build -w apps/web",
-    "start": "npm run start -w apps/web",
-    "typecheck": "npm run typecheck --workspaces --if-present",
-    "lint": "npm run lint -w apps/web",
-    "test": "npm run test --workspaces --if-present",
-    "test:e2e": "npm run test:e2e -w apps/web",
-    "test:e2e:prod": "npm run test:e2e:prod -w apps/web",
+    "dev": "pnpm --filter blocker-rush-web dev",
+    "build": "pnpm --filter blocker-rush-web build",
+    "start": "pnpm --filter blocker-rush-web start",
+    "test": "pnpm -r --if-present test",
+    "typecheck": "pnpm -r --if-present typecheck",
+    "lint": "pnpm --filter blocker-rush-web lint",
+    "test:e2e": "pnpm --filter blocker-rush-web test:e2e",
+    "test:e2e:prod": "pnpm --filter blocker-rush-web test:e2e:prod",
     "verify": "bash ./verify.sh",
     "gen-puzzles": "node packages/shared/scripts/generate-puzzles.js",
     "refresh-samples": "node packages/shared/scripts/sample-puzzles.js",
     "sync:megingjord": "node scripts/sync-megingjord.mjs",
     "check:megingjord": "node scripts/sync-megingjord.mjs --check"
+  },
+  "packageManager": "pnpm@11.29.0",
+  "engines": {
+    "node": ">=24"
   }
 }

@@ -1,6 +1,8 @@
-# Only this one setting lives here; everything else (base directory, build
-# command, publish dir) stays in the Netlify UI.
+# The build command and the ignore rule live here; everything else (base
+# directory, publish dir) stays in the Netlify UI. The command here overrides
+# the UI's (pnpm workspace: build just the web app).
 [build]
+  command = "pnpm --filter blocker-rush-web build"
   # Skip the build (and its credits) when a push changes nothing that reaches
   # the site: docs, tests, CI and dev-only scripts. Exit 0 = skip, 1 = build;
   # a first build or an unknown previous commit makes git diff fail, which

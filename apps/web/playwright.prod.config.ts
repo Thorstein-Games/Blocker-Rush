@@ -11,7 +11,7 @@ export default defineConfig({
   timeout: 60_000,
   use: { ...base.use, baseURL: "http://localhost:3300" },
   webServer: {
-    command: "npx next build && npx next start -p 3300",
+    command: "pnpm exec next build && pnpm exec next start -p 3300",
     url: "http://localhost:3300/blocker-rush",
     timeout: 300_000,
     reuseExistingServer: true,
