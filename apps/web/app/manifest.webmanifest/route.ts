@@ -15,7 +15,7 @@ export function GET() {
 
 function manifest(): MetadataRoute.Manifest {
   return {
-    name: SITE_NAME,
+    name: `${SITE_NAME} – Genius Square Online`,
     short_name: SITE_NAME,
     description: SITE_DESCRIPTION,
     id: withBasePath("/"),

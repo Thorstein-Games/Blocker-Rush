@@ -5,9 +5,9 @@ import SeoContent from "../../components/SeoContent";
 import { breadcrumbJsonLd, buildPageMetadata } from "../../lib/seo";
 
 export const metadata = buildPageMetadata({
-  title: "Multiplayer Puzzle Race – Play Online with Friends",
+  title: "Genius Square Online Multiplayer – Race Friends Free",
   description:
-    "Race friends or other players on the same Blocker Rush board in real time. Join public matchmaking or create a private room with custom rounds and difficulty. Free, no account needed.",
+    "Play Genius Square online multiplayer: race friends or other players on the same Blocker Rush board in real time. Join public matchmaking or create a private room with custom rounds and difficulty. Free, no account needed.",
   path: "/multiplayer",
 });
 
@@ -18,11 +18,12 @@ export default function MultiplayerPage() {
         <MultiplayerGame />
       </Suspense>
       <SeoContent
-        heading="Race other players in Blocker Rush multiplayer"
+        heading="Play Genius Square online multiplayer"
         jsonLd={[breadcrumbJsonLd(["Multiplayer", "/multiplayer"])]}
       >
         <p>
-          In multiplayer, everyone in the room gets the same 6×6 board with the
+          Blocker Rush multiplayer is Genius Square online with friends:
+          everyone in the room gets the same 6×6 board with the
           same seven blockers. The first player to fit all nine pieces wins the
           round. You can watch your opponents&apos; progress as you play.
         </p>

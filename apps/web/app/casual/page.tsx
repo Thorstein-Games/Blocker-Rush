@@ -5,9 +5,9 @@ import SeoContent from "../../components/SeoContent";
 import { breadcrumbJsonLd, buildPageMetadata } from "../../lib/seo";
 
 export const metadata = buildPageMetadata({
-  title: "Unlimited Practice Puzzles, Easy to Insane",
+  title: "Unlimited Genius Square Puzzles Online, Easy to Insane",
   description:
-    "Play unlimited free Blocker Rush puzzles. Choose easy, medium, hard or insane boards, or load a puzzle by ID, and train your solve speed on this Genius Square–style block puzzle.",
+    "Play Genius Square online with unlimited free Blocker Rush puzzles. Choose easy, medium, hard or insane boards, or load a puzzle by ID, and train your solve speed on this Genius Square–style block puzzle.",
   path: "/casual",
 });
 
