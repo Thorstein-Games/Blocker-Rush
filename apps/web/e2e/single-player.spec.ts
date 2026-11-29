@@ -259,7 +259,9 @@ test.describe("hints", () => {
     for (let step = 1; step <= PIECES.length; step += 1) {
       await hintButton(page).click();
       await expect(page.getByText(/^Hint: place .+ on the outlined squares\.$/)).toBeVisible();
-      // The hint selects and orients the piece and focuses its square.
+      // The hint selects and orients the piece and focuses its square, on the
+      // next frame: wait for that, or Enter lands on the Hint button and asks again.
+      await expect(page.locator('[role="gridcell"]:focus')).toHaveCount(1);
       await page.keyboard.press("Enter");
       await expect
         .poll(() =>
