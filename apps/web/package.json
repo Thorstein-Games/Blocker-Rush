@@ -1,5 +1,5 @@
 {
-  "name": "blocker-rush-web",
+  "name": "web",
   "private": true,
   "version": "0.1.0",
   "type": "module",
@@ -14,10 +14,10 @@
     "test:e2e:prod": "playwright test -c playwright.prod.config.ts"
   },
   "dependencies": {
-    "@blocker-rush/protocol": "*",
-    "@blocker-rush/shared": "*",
+    "@blocker-rush/protocol": "workspace:*",
+    "@blocker-rush/shared": "workspace:*",
     "colyseus.js": "^0.16.22",
-    "next": "14.2.5",
+    "next": "14.2.35",
     "react": "18.2.0",
     "react-dom": "18.2.0"
   },
@@ -27,7 +27,7 @@
     "@types/react": "18.2.66",
     "@types/react-dom": "18.2.22",
     "eslint": "^8.57.1",
-    "eslint-config-next": "^14.2.5",
+    "eslint-config-next": "^14.2.35",
     "typescript": "5.3.3",
     "vitest": "^3.2.7"
   }

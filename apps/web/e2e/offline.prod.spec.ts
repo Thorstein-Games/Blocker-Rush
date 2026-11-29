@@ -29,7 +29,7 @@ const startServer = async (): Promise<ChildProcess> => {
 };
 
 const stopServer = async (server: ChildProcess) => {
-  // Kill the whole group: npx → next → its worker.
+  // Kill the whole group: pnpm exec → next → its worker.
   process.kill(-server.pid!, "SIGKILL");
   for (let attempt = 0; attempt < 40; attempt += 1) {
     try {

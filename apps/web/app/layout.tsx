@@ -1,6 +1,6 @@
 import "./globals.css";
 import type { Metadata, Viewport } from "next";
-import { Oxanium, Space_Grotesk } from "next/font/google";
+import localFont from "next/font/local";
 import InteractiveGridBackground from "../components/background/InteractiveGridBackground";
 import Analytics from "../components/Analytics";
 import ServiceWorker from "../components/ServiceWorker";
@@ -15,18 +15,20 @@ import {
 } from "../lib/seo";
 import { withBasePath } from "../lib/basePath";
 
-// Self-hosted by next/font: no render-blocking request to Google Fonts, and
-// size-adjusted fallbacks avoid layout shift while the font loads.
-const bodyFont = Space_Grotesk({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+// Self-hosted: the Latin variable fonts (weights 400-700) from Google Fonts are
+// in app/fonts/, so builds never fetch from Google (Google sometimes answers
+// with font links Next 14's Google loader can't read, failing the build).
+// next/font still adds size-adjusted fallbacks, so nothing shifts as they load.
+const bodyFont = localFont({
+  src: "./fonts/space-grotesk-latin.woff2",
+  weight: "400 700",
   display: "swap",
   variable: "--font-body",
 });
 
-const displayFont = Oxanium({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+const displayFont = localFont({
+  src: "./fonts/oxanium-latin.woff2",
+  weight: "400 700",
   display: "swap",
   variable: "--font-display",
 });

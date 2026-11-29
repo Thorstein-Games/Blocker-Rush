@@ -15,6 +15,9 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@blocker-rush/shared": "*"
+    "@blocker-rush/shared": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "5.3.3"
   }
 }

@@ -95,7 +95,7 @@ if (check) {
   }
   for (const file of drifted) console.error(`  out of date: ${rel(file)}`);
   for (const file of stale) console.error(`  not mirrored (remove?): ${rel(file)}`);
-  console.error("sync-megingjord: run `npm run sync:megingjord` to update megingjord");
+  console.error("sync-megingjord: run `pnpm sync:megingjord` to update megingjord");
   process.exit(1);
 }
 

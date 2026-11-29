@@ -29,7 +29,7 @@ export default defineConfig({
   webServer: [
     ...(withMegingjord ? [megingjordServer()] : []),
     {
-      command: "npx next dev -p 3000",
+      command: "pnpm exec next dev -p 3000",
       cwd: __dirname,
       // Don't load the shared Thorstein Games bar from production in tests.
       env: { NEXT_PUBLIC_TG_BAR_SRC: "" },
