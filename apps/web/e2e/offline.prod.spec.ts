@@ -70,6 +70,9 @@ test("the game works offline after one visit", async ({ browser }) => {
     await page.reload();
     await expect(page.locator(".board-cell.blocker")).toHaveCount(7);
     await page.getByRole("button", { name: "Hint", exact: true }).click();
+    // The hint focuses its square on the next frame: wait for that, or Enter
+    // lands on the Hint button again and nothing is placed.
+    await expect(page.locator('[role="gridcell"]:focus')).toHaveCount(1);
     await page.keyboard.press("Enter");
     await expect(page.locator(".board-cell.piece").first()).toBeVisible();
 
