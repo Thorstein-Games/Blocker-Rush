@@ -3,10 +3,10 @@ import SeoContent from "../components/SeoContent";
 import { type Faq, buildPageMetadata, videoGameJsonLd } from "../lib/seo";
 
 export const metadata = buildPageMetadata({
-  title: "Blocker Rush – Free Daily Block Puzzle Like Genius Square",
+  title: "Play Genius Square Online – Free Daily Puzzle & Multiplayer | Blocker Rush",
   absoluteTitle: true,
   description:
-    "Solve today's free Blocker Rush puzzle: fit 9 pieces around 7 blockers on a 6×6 board. A new daily logic puzzle every day, inspired by The Genius Square. Build your streak and share your result.",
+    "Play Genius Square online for free with Blocker Rush. Solve today's daily puzzle, practice unlimited boards, or race friends in multiplayer: fit 9 pieces around 7 blockers on a 6×6 board. No download or sign-up.",
   path: "/",
 });
 
@@ -15,6 +15,21 @@ const faqs: Faq[] = [
     question: "What is Blocker Rush?",
     answer:
       "Blocker Rush is a free online block-placement puzzle. Seven squares of a 6×6 board are blocked, and you have to fit all nine pieces into the remaining 29 squares. It plays like the board game The Genius Square, right in your browser.",
+  },
+  {
+    question: "Can I play The Genius Square online?",
+    answer:
+      "Yes. Blocker Rush is a free way to play Genius Square online: the same idea of fitting nine pieces around blockers on a 6×6 board, in your browser on any phone, tablet or computer. There's a daily puzzle, unlimited practice boards and online multiplayer.",
+  },
+  {
+    question: "Can I play Genius Square online multiplayer with friends?",
+    answer:
+      "Yes. In multiplayer everyone in the room gets the same board and the first to fit all nine pieces wins the round. Create a private room and share the code with friends, or join a public match.",
+  },
+  {
+    question: "Is Blocker Rush the official Genius Square game?",
+    answer:
+      "No. Blocker Rush is an independent game inspired by The Genius Square. It isn't affiliated with or endorsed by The Happy Puzzle Company. The Genius Square is a trademark of its respective owner.",
   },
   {
     question: "How often is there a new daily puzzle?",
@@ -43,13 +58,13 @@ export default function HomePage() {
     <>
       <DailyGame />
       <SeoContent
-        heading="Play the Blocker Rush daily puzzle"
+        heading="Play Genius Square online, free"
         faqs={faqs}
         jsonLd={[videoGameJsonLd]}
       >
         <p>
-          Blocker Rush is a quick daily logic puzzle you can play free in your
-          browser. Each board is a 6×6 grid with seven blocked squares. Your goal
+          Blocker Rush is the free way to play Genius Square online: a quick
+          daily logic puzzle in your browser, with online multiplayer. Each board is a 6×6 grid with seven blocked squares. Your goal
           is to fill every other square using all nine pieces, with no gaps and
           no overlaps. If you have played The Genius Square, you already know
           the idea. Here you get a fresh board every day and a streak to keep alive.
@@ -65,7 +80,8 @@ export default function HomePage() {
         </ol>
         <p>
           Want more after today&apos;s board? Practice with unlimited puzzles in
-          casual mode, or race other players in real time in multiplayer.
+          casual mode, or play Genius Square online multiplayer: race friends
+          or other players in real time on the same board.
         </p>
       </SeoContent>
     </>

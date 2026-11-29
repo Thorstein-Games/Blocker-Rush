@@ -4,12 +4,31 @@ import { BASE_PATH } from "./basePath";
 export const SITE_NAME = "Blocker Rush";
 export const PUBLISHER_NAME = "Thorstein Games";
 
+// SEO: people looking for this game search for The Genius Square ("play
+// genius square online", "genius square online multiplayer"), so titles,
+// descriptions and headings lead with those phrases while keeping the Blocker
+// Rush brand, like Find the Fox does with "play chameleon online".
 export const SITE_DESCRIPTION =
-  "Play Blocker Rush free in your browser: a daily block puzzle in the style of The Genius Square. Fit 9 pieces around 7 blockers on a 6×6 board, practice unlimited puzzles, or race friends online.";
+  "Play Genius Square online for free with Blocker Rush: a new daily puzzle, unlimited practice boards and multiplayer races with friends. Fit 9 pieces around 7 blockers on a 6×6 board, right in your browser.";
+
+/** Other names for the game in structured data. */
+export const ALTERNATE_NAMES = [
+  "Genius Square Online",
+  "Play Genius Square Online",
+  "Genius Square Online Multiplayer",
+];
 
 export const DEFAULT_KEYWORDS = [
-  "blocker rush",
+  "play genius square online",
   "genius square online",
+  "genius square online multiplayer",
+  "genius square multiplayer",
+  "genius square game online",
+  "the genius square online",
+  "genius square online free",
+  "genius square with friends",
+  "genius square daily puzzle",
+  "blocker rush",
   "genius square game",
   "daily puzzle",
   "block puzzle",
@@ -115,6 +134,7 @@ export const webSiteJsonLd = {
   "@context": "https://schema.org",
   "@type": "WebSite",
   name: SITE_NAME,
+  alternateName: ALTERNATE_NAMES,
   url: SITE_URL,
   inLanguage: "en-US",
   description: SITE_DESCRIPTION,
@@ -125,6 +145,7 @@ export const videoGameJsonLd = {
   "@context": "https://schema.org",
   "@type": ["VideoGame", "WebApplication"],
   name: SITE_NAME,
+  alternateName: ALTERNATE_NAMES,
   url: SITE_URL,
   description: SITE_DESCRIPTION,
   image: socialImageUrl,

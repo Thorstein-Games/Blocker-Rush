@@ -3,7 +3,7 @@ import SeoContent from "../../components/SeoContent";
 import { breadcrumbJsonLd, buildPageMetadata } from "../../lib/seo";
 
 export const metadata = buildPageMetadata({
-  title: "Past Daily Puzzles – Archive",
+  title: "Past Genius Square Daily Puzzles – Archive",
   description:
     "Missed a day? Play every past Blocker Rush daily puzzle, from easy Sundays to insane Saturdays. Free Genius Square–style block puzzles with a solve timer.",
   path: "/daily",
