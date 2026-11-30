@@ -180,13 +180,12 @@ export default function MultiplayerActiveMatch() {
                     <strong>
                       {entry.player.name}
                       {entry.isWinner && (
-                        <span
-                          className="multiplayer-winner-crown"
-                          aria-label="Winner"
+                        <tg-icon
+                          class="multiplayer-winner-crown"
+                          name="crown"
+                          label="Winner"
                           title="Winner"
-                        >
-                          👑
-                        </span>
+                        />
                       )}
                     </strong>
                     <span className="pieces-hint">

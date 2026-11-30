@@ -11,6 +11,10 @@ type TgElement = DetailedHTMLProps<HTMLAttributes<HTMLElement>, HTMLElement> & {
   format?: "banner" | "box" | "rail";
   beside?: string;
   side?: "left" | "right";
+  /** <tg-icon>: an icon name from thorsteingames.com/tg-icons/index.json. */
+  name?: string;
+  /** <tg-icon>: what the icon means, for screen readers (otherwise hidden from them). */
+  label?: string;
 };
 
 declare module "react" {
@@ -20,6 +24,7 @@ declare module "react" {
       "tg-footer": TgElement;
       "tg-more-games": TgElement;
       "tg-ad": TgElement;
+      "tg-icon": TgElement;
     }
   }
 }
