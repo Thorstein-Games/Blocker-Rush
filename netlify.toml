@@ -3,8 +3,13 @@
 # the UI's (pnpm workspace: build just the web app).
 [build]
   command = "pnpm -F web build"
-  # Skip the build (and its credits) when a push changes nothing that reaches
-  # the site: docs, tests, CI and dev-only scripts. Exit 0 = skip, 1 = build;
-  # a first build or an unknown previous commit makes git diff fail, which
-  # builds. Paths are from the repo root (:/), so this works from any base dir.
-  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- ':/' ':(top,exclude)**/*.md' ':(top,exclude).github/' ':(top,exclude)artifacts/' ':(top,exclude)scripts/' ':(top,exclude)verify.sh' ':(top,exclude)apps/web/e2e/' ':(top,exclude)apps/web/playwright.config.ts' ':(top,exclude)apps/web/playwright.prod.config.ts' ':(top,exclude)apps/web/vitest.config.ts' ':(top,exclude)**/*.test.ts' ':(top,exclude)**/*.test.tsx' ':(top,exclude)packages/shared/tests/' ':(top,exclude)packages/shared/scripts/' ':(top,exclude).gitignore' ':(top,exclude).ignore' ':(top,exclude).claude/' ':(top,exclude).impeccable/'"
+  # Skip the build (and its build minutes) when it isn't needed. Exit 0 =
+  # skip, 1 = build.
+  # - Deploy previews (pull requests) build only when the branch's latest
+  #   commit message has [preview] in it (an empty commit will do:
+  #   git commit --allow-empty -m "[preview]").
+  # - Otherwise, skip when a push changes nothing that reaches the site:
+  #   docs, tests, CI and dev-only scripts. A first build or an unknown
+  #   previous commit makes git diff fail, which builds. Paths are from the
+  #   repo root (:/), so this works from any base dir.
+  ignore = "if [ \"$CONTEXT\" = deploy-preview ]; then git log -1 --format=%B \"$COMMIT_REF\" | grep -qF '[preview]' && exit 1; exit 0; fi; git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- ':/' ':(top,exclude)**/*.md' ':(top,exclude).github/' ':(top,exclude)artifacts/' ':(top,exclude)scripts/' ':(top,exclude)verify.sh' ':(top,exclude)apps/web/e2e/' ':(top,exclude)apps/web/playwright.config.ts' ':(top,exclude)apps/web/playwright.prod.config.ts' ':(top,exclude)apps/web/vitest.config.ts' ':(top,exclude)**/*.test.ts' ':(top,exclude)**/*.test.tsx' ':(top,exclude)packages/shared/tests/' ':(top,exclude)packages/shared/scripts/' ':(top,exclude).gitignore' ':(top,exclude).ignore' ':(top,exclude).claude/' ':(top,exclude).impeccable/'"
