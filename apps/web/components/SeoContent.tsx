@@ -40,6 +40,18 @@ export default function SeoContent({
       ))}
       <h2 id="seo-content-heading">{heading}</h2>
       {children}
+      <h3>How to play</h3>
+      <ol>
+        <li>Pick a piece from the tray, then tap or drag it onto the board.</li>
+        <li>Rotate and flip pieces to make them fit around the blockers.</li>
+        <li>Tap a placed piece in the tray to take it back.</li>
+        <li>Place all nine pieces to solve the puzzle.</li>
+      </ol>
+      <p>
+        <a href="https://thorsteingames.com/guides/blocker-rush">
+          Read the full Blocker Rush guide →
+        </a>
+      </p>
       {faqs?.length ? (
         <>
           <h3>Frequently asked questions</h3>

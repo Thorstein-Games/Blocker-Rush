@@ -1641,7 +1641,7 @@ tg-footer {
   border-top: 1px solid var(--border-soft);
 }
 
-.seo-links a {
+.seo-content a {
   color: var(--text);
   text-decoration: underline;
   text-underline-offset: 3px;

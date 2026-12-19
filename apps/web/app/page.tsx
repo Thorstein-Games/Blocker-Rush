@@ -69,15 +69,6 @@ export default function HomePage() {
           no overlaps. If you have played The Genius Square, you already know
           the idea. Here you get a fresh board every day and a streak to keep alive.
         </p>
-        <h3>How to play</h3>
-        <ol>
-          <li>Pick a piece from the tray, then tap or drag it onto the board.</li>
-          <li>Rotate and flip pieces to make them fit around the blockers.</li>
-          <li>
-            Tap a placed piece in the tray to take it back, or use Undo and Clear.
-          </li>
-          <li>Place all nine pieces to solve the puzzle.</li>
-        </ol>
         <p>
           Want more after today&apos;s board? Practice with unlimited puzzles in
           casual mode, or play Genius Square online multiplayer: race friends

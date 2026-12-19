@@ -23,6 +23,16 @@ const watchForErrors = (page: Page) => {
 const contextStrip = (page: Page) => page.locator(".game-context-strip");
 const pieceCells = (page: Page) => page.locator(".board-cell.piece");
 
+test("the instructions below the puzzle link to the full guide", async ({ page }) => {
+  await page.goto("/blocker-rush");
+  const instructions = page.locator(".seo-content");
+  await expect(instructions.getByRole("heading", { name: "How to play" })).toBeVisible();
+  await expect(instructions.getByRole("link", { name: /full Blocker Rush guide/ })).toHaveAttribute(
+    "href",
+    "https://thorsteingames.com/guides/blocker-rush",
+  );
+});
+
 test.describe("daily puzzle", () => {
   test("solve, streak, reload and share", async ({ browser }) => {
     const context = await browser.newContext({
