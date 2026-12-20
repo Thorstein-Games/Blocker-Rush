@@ -21,18 +21,20 @@ test("touch reach, cancel, invalid placement and undo", async ({ page }, info) =
   const drag = async (from: Locator, bottomCell: Locator) => {
     const start = await center(from);
     const target = (await bottomCell.boundingBox())!;
+    const dx = (target.x + target.width / 2 - start.x) / 1.22;
+    const dy = (target.y + target.height + 20 - start.y) / 1.22;
     await touch("touchStart", start);
-    await touch("touchMove", {
-      x: start.x + (target.x + target.width / 2 - start.x) / 1.22,
-      y: start.y + (target.y + target.height + 20 - start.y) / 1.22,
-    });
+    // Exercise pickup and aiming as separate phases. A single jump followed
+    // immediately by release can register as a fling and swallow the next tap.
+    await touch("touchMove", { x: start.x + dx / 2, y: start.y + dy / 2 });
+    await expect(page.locator("body")).toHaveClass(/piece-in-hand/);
+    await touch("touchMove", { x: start.x + dx, y: start.y + dy });
   };
   const line = page.getByRole("button", { name: "Select Long Line" });
   await line.tap();
   await page.getByRole("button", { name: "Rotate", exact: true }).tap();
   // The left column and right column have blockers. B1 through B4 are free.
   await drag(line, cell(19));
-  await expect(page.locator("body")).toHaveClass(/piece-in-hand/);
   await page.waitForTimeout(200); // capture the lifted piece after the pickup animation
   await info.attach("touch-preview", {
     body: await page.screenshot(),
@@ -46,10 +48,13 @@ test("touch reach, cancel, invalid placement and undo", async ({ page }, info) =
   await expect(page.locator("html")).not.toHaveClass(/touch-scroll-locked/);
   await expect(cell(19)).toHaveClass(/piece/);
   await drag(cell(19), cell(18));
+  const undo = page.getByRole("button", { name: "Undo" });
+  await expect(undo).toBeDisabled();
   await touch("touchEnd");
   await expect(page.locator(".board-feedback")).toContainText("blocker");
   await expect(cell(19)).toHaveClass(/piece/);
-  await page.getByRole("button", { name: "Undo" }).tap();
+  await expect(undo).toBeEnabled();
+  await undo.tap();
   await expect(page.locator(".board-cell.piece")).toHaveCount(0);
 });
 
