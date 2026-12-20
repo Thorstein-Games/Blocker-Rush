@@ -959,34 +959,56 @@ tg-footer {
   z-index: 40;
 }
 
-.drag-preview {
-  position: absolute;
-  transform: translate3d(var(--drag-x), var(--drag-y), 0)
-    translate3d(
-      calc(-1 * var(--drag-offset-x)),
-      calc(-1 * var(--drag-offset-y)),
-      0
-    );
-  transition: transform 0s linear;
-  will-change: transform;
+@media (pointer: coarse) and (max-height: 500px) {
+  .game-center .board {
+    --cell: min(13vw, 60px, (100dvh - 64px) / 6);
+  }
 }
 
-.drag-preview.dropping {
-  transition: transform 0.12s ease-out;
+/* The DOM supplies hit targets, focus, labels, and the complete fallback.
+   Switch only the painted surfaces once the first WebGL frame is ready. */
+.playfield {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  visibility: hidden;
+  z-index: 1;
 }
 
-.drag-preview-grid {
-  display: grid;
-  grid-template-columns: repeat(var(--drag-cols), var(--drag-cell));
-  grid-template-rows: repeat(var(--drag-rows), var(--drag-cell));
-  gap: var(--drag-gap);
-  transform: scale(var(--drag-scale, 1));
-  transform-origin: center;
+[data-renderer="three"] .playfield {
+  visibility: visible;
 }
 
-.drag-cell {
-  width: var(--drag-cell);
-  height: var(--drag-cell);
+[data-renderer="three"] .board-cell {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+
+[data-renderer="three"] .board-cell::before,
+[data-renderer="three"] .board-cell::after {
+  display: none;
+}
+
+[data-renderer="three"] .piece-slot .piece-grid,
+[data-renderer="three"] .ghost {
+  opacity: 0;
+}
+
+[data-renderer="three"] .piece-slot {
+  transform: none;
+}
+
+[data-renderer="three"] .piece-slot:not(.placed):hover {
+  background-color: rgba(242, 193, 78, 0.1);
+}
+
+[data-renderer="three"] .piece-placed-label,
+[data-renderer="three"] .celebration {
+  z-index: 3;
 }
 
 .piece-meta {
@@ -1878,7 +1900,7 @@ tg-footer {
     0 10px 40px rgba(242, 193, 78, 0.18);
   transition: box-shadow 0.6s ease-out;
 }
-.board-shell.solved .board-cell.piece {
+.game-center:not([data-renderer="three"]) .board-shell.solved .board-cell.piece {
   animation: solved-sweep 0.9s cubic-bezier(0.16, 1, 0.3, 1)
     calc(var(--row, 0) * 80ms) both;
 }

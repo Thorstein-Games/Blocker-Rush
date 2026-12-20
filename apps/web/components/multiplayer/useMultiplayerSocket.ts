@@ -243,10 +243,13 @@ export function useMultiplayerSocket() {
     });
 
     room.onMessage("player_state", (data: ServerMessages["player_state"]) => {
-      setState((prev) => applyPlayerState(prev, data));
       if (data.playerId === room.sessionId) {
-        clientSeqRef.current = data.lastAppliedSeq;
+        // One local move sends remove + place. Its first echo is not the
+        // final board and must not rewind the sequence or reset local Undo.
+        if (data.lastAppliedSeq < clientSeqRef.current && !data.finishedAt) return;
+        clientSeqRef.current = Math.max(clientSeqRef.current, data.lastAppliedSeq);
       }
+      setState((prev) => applyPlayerState(prev, data));
     });
 
     room.onMessage("action_rejected", (data: ServerMessages["action_rejected"]) => {

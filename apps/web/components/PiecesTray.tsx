@@ -35,7 +35,8 @@ export default function PiecesTray({ onHint }: PiecesTrayProps = {}) {
   const pressedUnplacedRef = useRef<string | null>(null);
 
   const activePiece =
-    activePieceId && !board.placements[activePieceId]
+    activePieceId &&
+    (!board.placements[activePieceId] || draggingPieceId === activePieceId)
       ? PIECES.find((piece) => piece.id === activePieceId)
       : null;
 
@@ -75,7 +76,9 @@ export default function PiecesTray({ onHint }: PiecesTrayProps = {}) {
               <button
                 className="button secondary"
                 type="button"
-                onClick={onHint}
+                onClick={() => {
+                  if (!draggingPieceId) onHint();
+                }}
                 // Never disabled mid-drag: the dragged slot holds the pointer
                 // capture, and a disabled button gets no pointer events, so
                 // the drop would never arrive.
@@ -136,6 +139,7 @@ export default function PiecesTray({ onHint }: PiecesTrayProps = {}) {
               <button
                 key={piece.id}
                 className={slotClassName}
+                data-piece-id={piece.id}
                 type="button"
                 onPointerDown={(event) => {
                   pressedUnplacedRef.current = placed ? null : piece.id;

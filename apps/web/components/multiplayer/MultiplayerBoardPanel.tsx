@@ -73,6 +73,7 @@ type MultiplayerBoardInnerProps = {
   onRemove: (input: { roundIndex: number; pieceId: PieceId }) => void;
   onSubmitFinish: (roundIndex: number) => void;
   authoritativeReject?: {
+    clientSeq: number;
     roundIndex: number;
     placedPieces: PiecePlacement[];
   };
@@ -93,7 +94,10 @@ function MultiplayerBoardInner({
   const roundIndex = selfPlayer?.currentRoundIndex ?? 0;
   const roundPuzzleId = round?.puzzleId ?? "";
   const roundStartedAt = round?.startedAt;
-  const roundPlacedPieces = round?.placedPieces ?? [];
+  const roundPlacedPieces = useMemo(
+    () => round?.placedPieces ?? [],
+    [round?.placedPieces],
+  );
 
   const blockers = useMemo(() => {
     if (!roundPuzzleId) return [];
@@ -107,7 +111,7 @@ function MultiplayerBoardInner({
   }, [roundPuzzleId]);
 
   const syncedRef = useRef(false);
-  const suppressDiffRef = useRef(false);
+  const restoring = useRef<typeof board.placements | null>(null);
   const prevPlacementsRef = useRef(board.placements);
   const submittedRoundsRef = useRef(new Set<number>());
   const applyPuzzleRef = useRef(applyPuzzle);
@@ -157,7 +161,6 @@ function MultiplayerBoardInner({
     });
 
     appliedRoundKeyRef.current = roundSyncKey;
-    suppressDiffRef.current = true;
     syncedRef.current = false;
     prevPlacementsRef.current = EMPTY_PLACEMENTS;
     restoredRejectKeyRef.current = null;
@@ -180,14 +183,13 @@ function MultiplayerBoardInner({
       restoredRoundStateKeyRef.current = roundStateKey;
       return;
     }
-    restoreStateRef.current({
+    restoring.current = restoreStateRef.current({
       placements: roundPlacedPieces.map(toPlacement),
       pieceStates: buildPieceStates(roundPlacedPieces),
       blockers,
       startedAt: roundStartedAt,
-    });
+    }).placements;
     restoredRoundStateKeyRef.current = roundStateKey;
-    suppressDiffRef.current = true;
     syncedRef.current = true;
   }, [
     blockers,
@@ -200,7 +202,7 @@ function MultiplayerBoardInner({
   useEffect(() => {
     if (!authoritativeReject) return;
     if (authoritativeReject.roundIndex !== roundIndex) return;
-    const rejectKey = `${authoritativeReject.roundIndex}:${authoritativeReject.placedPieces
+    const rejectKey = `${authoritativeReject.clientSeq}:${authoritativeReject.roundIndex}:${authoritativeReject.placedPieces
       .map(
         (piece) =>
           `${piece.pieceId}:${piece.transformId}:${piece.x}:${piece.y}`,
@@ -209,27 +211,30 @@ function MultiplayerBoardInner({
       .join("|")}`;
     if (restoredRejectKeyRef.current === rejectKey) return;
 
-    restoreStateRef.current({
+    restoring.current = restoreStateRef.current({
+      preserveHistory: true,
       placements: authoritativeReject.placedPieces.map(toPlacement),
       pieceStates: buildPieceStates(authoritativeReject.placedPieces),
       blockers,
       startedAt: roundStartedAt,
-    });
+    }).placements;
     restoredRejectKeyRef.current = rejectKey;
-    suppressDiffRef.current = true;
   }, [authoritativeReject, blockers, roundIndex, roundStartedAt]);
 
   useEffect(() => {
     const previous = prevPlacementsRef.current;
     const current = board.placements;
 
-    if (!selfPlayer || !active || readOnly || !syncedRef.current) {
-      prevPlacementsRef.current = current;
+    // A restore queues a React update. Ignore both this render's old
+    // board and the restored one so neither gets sent back to the room.
+    if (restoring.current) {
+      if (current === restoring.current) {
+        prevPlacementsRef.current = current;
+        restoring.current = null;
+      }
       return;
     }
-
-    if (suppressDiffRef.current) {
-      suppressDiffRef.current = false;
+    if (!selfPlayer || !active || readOnly || !syncedRef.current) {
       prevPlacementsRef.current = current;
       return;
     }

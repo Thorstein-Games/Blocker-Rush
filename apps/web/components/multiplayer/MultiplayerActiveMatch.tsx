@@ -57,6 +57,7 @@ export default function MultiplayerActiveMatch() {
   const authoritativeReject =
     state.lastRejected?.authoritativeState && selfPlayer
       ? {
+          clientSeq: state.lastRejected.clientSeq,
           roundIndex: state.lastRejected.authoritativeState.roundIndex,
           placedPieces: state.lastRejected.authoritativeState.placedPieces,
         }

@@ -188,19 +188,13 @@ test.describe("placing pieces", () => {
     const from = await page.getByRole("button", { name: "Select Square" }).boundingBox();
     const to = await cell(page, 20).boundingBox();
     const start = { x: from!.x + from!.width / 2, y: from!.y + from!.height / 2 };
-    // The 2×2 piece's middle should land on the corner shared by squares 20,
-    // 21, 26 and 27. A dragged piece moves DRAG_GAIN (1.22) times as far as
-    // the pointer and floats DRAG_VISUAL_OFFSET_Y (64px) above it.
-    const target = { x: to!.x + to!.width + 1, y: to!.y + to!.height + 1 };
-    const end = {
-      x: start.x + (target.x - start.x) / 1.22,
-      y: start.y + (target.y + 64 - start.y) / 1.22,
-    };
+    // Mouse position tracks the grab point directly. Aim for the shared corner.
+    const end = { x: to!.x + to!.width + 1, y: to!.y + to!.height + 1 };
     await page.mouse.move(start.x, start.y);
     await page.mouse.down();
     await page.mouse.move(end.x, end.y, { steps: 20 });
-    await expect(page.locator(".ghost:not(.invalid) .ghost-cell")).toHaveCount(4);
     await page.mouse.up();
+    for (const index of [20, 21, 26, 27]) await expect(cell(page, index)).toHaveClass(/piece/);
     await expect(pieceCells(page)).toHaveCount(4);
     expect(errors).toEqual([]);
   });
@@ -221,10 +215,11 @@ test.describe("placing pieces", () => {
         from!.y + from!.height / 2 + ((to!.y - from!.y) * i) / 20,
       );
     }
-    await expect(page.locator(".ghost:not(.invalid) .ghost-cell")).toHaveCount(1);
+    await expect(cell(page, 0)).toHaveClass(/piece/); // still committed until release
     await page.mouse.up();
     await expect(pieceCells(page)).toHaveCount(1);
     await expect(cell(page, 0)).not.toHaveClass(/piece/);
+    await expect(cell(page, 14)).toHaveClass(/piece/);
     expect(errors).toEqual([]);
   });
 

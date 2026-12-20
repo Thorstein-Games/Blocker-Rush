@@ -1,4 +1,5 @@
-// Tune to keep the dragged piece visually above the pointer/finger.
-export const DRAG_VISUAL_OFFSET_Y = 64;
-// Tune to amplify pointer deltas (values > 1 move the piece faster).
-export const DRAG_GAIN = 1.22;
+// All distances are in CSS pixels. Only touch needs extra reach and clearance.
+export const TOUCH_GAIN = 1.22;
+export const FINGER_GAP = 20;
+export const DRAG_THRESHOLD = 6;
+export const HOLD_MS = 180;

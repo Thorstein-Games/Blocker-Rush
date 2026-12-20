@@ -6,9 +6,8 @@ import { test, expect, type Page } from "@playwright/test";
 // roomCode resolution + joinById, the client_ready handshake, ready/start,
 // the countdown -> in_game transition, host-initiated kick, and
 // name-based reconnection on reload — against a live Megingjord server
-// (see playwright.config.ts webServer entries). It intentionally does not
-// test piece placement (drag-and-drop board interaction), which is
-// unchanged shared game UI, not part of this transport migration.
+// (see playwright.config.ts webServer entries). The private-room test also
+// verifies drag commits and Undo across two independent clients.
 
 const roomCodeOf = (page: Page) => page.locator(".room-code-button");
 const statusValue = (page: Page) =>
@@ -78,6 +77,27 @@ test.describe("Blocker Rush multiplayer (Megingjord transport)", () => {
     await expect(statusValue(hostPage)).toHaveText("in_game", { timeout: 10_000 });
     await expect(statusValue(guestPage)).toHaveText("in_game", { timeout: 10_000 });
     await expect(waitingAd).toHaveCount(0);
+
+    const free = hostPage.locator(".board-cell:not(.blocker)");
+    await expect(free).toHaveCount(29);
+    const first = free.first(), last = free.last();
+    const firstIndex = Number(await first.getAttribute("data-index"));
+    const lastIndex = Number(await last.getAttribute("data-index"));
+    const opponent = guestPage.locator(".opponent-mini-cell");
+    await hostPage.getByRole("button", { name: "Select Dot" }).click();
+    await first.click();
+    await expect(opponent.nth(firstIndex)).toHaveClass(/piece/);
+    const destination = await last.boundingBox();
+    await first.hover();
+    await hostPage.mouse.down();
+    await hostPage.mouse.move(destination!.x + destination!.width / 2, destination!.y + destination!.height / 2, { steps: 8 });
+    await expect(hostPage.locator("body")).toHaveClass(/piece-in-hand/);
+    await expect(opponent.nth(firstIndex)).toHaveClass(/piece/);
+    await hostPage.mouse.up();
+    await expect(opponent.nth(lastIndex)).toHaveClass(/piece/);
+    await hostPage.getByRole("button", { name: "Undo" }).click();
+    await expect(opponent.nth(firstIndex)).toHaveClass(/piece/);
+    await expect(opponent.nth(lastIndex)).not.toHaveClass(/piece/);
 
     await hostContext.close();
     await guestContext.close();

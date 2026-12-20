@@ -10,7 +10,7 @@ export function getGameServerUrl(): string {
       : process.env.NODE_ENV !== "production";
 
   if (isDev) {
-    return "ws://localhost:2567";
+    return `ws://localhost:${process.env.NEXT_PUBLIC_DEV_GAME_PORT || 2567}`;
   }
 
   return process.env.NEXT_PUBLIC_GAME_SERVER_URL || "wss://megingjord.onrender.com";

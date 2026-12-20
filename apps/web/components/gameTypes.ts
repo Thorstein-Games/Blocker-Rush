@@ -1,3 +1,4 @@
+import type { Motion } from "./usePieceDrag";
 import type {
   MouseEvent as ReactMouseEvent,
   PointerEvent as ReactPointerEvent,
@@ -24,46 +25,6 @@ export type PieceColors = Record<PieceId, string>;
 
 // --- GameContext (see GameContext.tsx) ---
 
-export type InteractionState = {
-  mode: "pending" | "dragging";
-  pieceId: PieceId;
-  pointerId: number;
-  pointerType: PointerEvent["pointerType"];
-  touchScrollLocked: boolean;
-  captureTarget?: HTMLElement | null;
-  startX: number;
-  startY: number;
-  startCenter: { x: number; y: number };
-  pieceCenterOffsetPx: { x: number; y: number };
-  previousBoard: BoardState;
-  previousPlacement?: { origin: Vec2; transformId: string };
-  metrics: {
-    rect: DOMRect;
-    gap: number;
-    step: number;
-    cell: number;
-  };
-  timeoutId: number;
-  lastPointer?: { x: number; y: number };
-  latestPointer?: { x: number; y: number };
-  smoothedCenter?: { x: number; y: number };
-  targetCenter?: { x: number; y: number };
-  latestSnapCenter?: { x: number; y: number };
-  lastSnapOrigin?: Vec2 | null;
-  rafId?: number;
-};
-
-export type DragPreview = {
-  pieceId: PieceId;
-  cell: number;
-  gap: number;
-  offset: { x: number; y: number };
-  scale: number;
-  position: { x: number; y: number };
-  dropTarget: { x: number; y: number } | null;
-  isDropping?: boolean;
-};
-
 export type PuzzleSpec = {
   id: string;
   blockers: Coordinate[];
@@ -81,9 +42,8 @@ export type GameContextValue = {
   blockers: Coordinate[];
   pieceStates: Record<PieceId, PieceState>;
   activePieceId: PieceId | null;
-  ghost: DragGhost | null;
+  motion: Motion;
   draggingPieceId: PieceId | null;
-  dragPreview: DragPreview | null;
   applyPuzzle: (puzzle: PuzzleSpec) => void;
   setActivePieceId: (pieceId: PieceId | null) => void;
   setPieceState: (pieceId: PieceId, next: PieceState) => void;
@@ -120,6 +80,7 @@ export type GameContextValue = {
     pieceStates: Record<PieceId, PieceState>;
     blockers?: Coordinate[];
     startedAt?: number | null;
-  }) => void;
+    preserveHistory?: boolean;
+  }) => BoardState;
   boardRef: RefObject<HTMLDivElement | null>;
 };

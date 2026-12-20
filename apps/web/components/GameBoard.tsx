@@ -13,6 +13,7 @@ import { OPEN_HELP_EVENT } from "./GameHeader";
 import { placementCovering } from "./pieceGeometry";
 import type { HintNotice } from "./useHint";
 import WinnerFireworks from "./multiplayer/WinnerFireworks";
+import Playfield from "./playfield/Playfield";
 import { useGame } from "./GameContext";
 
 // Shown under the board when the last piece goes in.
@@ -52,9 +53,9 @@ export default function GameBoard({
 }: GameBoardProps) {
   const {
     board,
-    ghost,
+    motion,
     draggingPieceId,
-    dragPreview,
+    puzzleId,
     pieceStates,
     getTransformFor,
     onBoardPointerDown,
@@ -125,9 +126,10 @@ export default function GameBoard({
     return placementCovering(board, selectedTransform, square);
   };
   const hoverFree =
-    hoverCell !== null && (!board.cells[hoverCell] || board.cells[hoverCell] === "blocker");
+    hoverCell !== null &&
+    (!board.cells[hoverCell] || board.cells[hoverCell] === "blocker");
   const preview = draggingPieceId
-    ? ghost
+    ? null
     : hoverFree && selectedTransform
       ? placementFor(hoverCell!)
       : keyboardFocus && selectedTransform
@@ -138,7 +140,6 @@ export default function GameBoard({
               valid: canPlace(board, selectedTransform, activeHint.origin),
             }
           : null;
-  const previewPiece = draggingPieceId ?? availablePiece;
   const focusCell = (index: number) => {
     setCursor(index);
     boardRef.current
@@ -148,11 +149,12 @@ export default function GameBoard({
   const boardCells = board.cells.map((cell, index) => {
     const isBlocker = cell === "blocker";
     const isPiece = cell && cell !== "blocker";
+    const lifted = isPiece && draggingPieceId === cell;
     const className = [
       "board-cell",
       isBlocker ? "blocker" : null,
       isPiece ? "piece" : null,
-      isPiece ? "block-cell" : null,
+      isPiece && !lifted ? "block-cell" : null,
     ]
       .filter(Boolean)
       .join(" ");
@@ -186,19 +188,6 @@ export default function GameBoard({
     );
   });
 
-  const dragPreviewTransform = dragPreview
-    ? getTransformFor(
-        dragPreview.pieceId,
-        pieceStates[dragPreview.pieceId].rotation,
-        pieceStates[dragPreview.pieceId].flipped,
-      )
-    : null;
-
-  const dragPreviewPosition =
-    dragPreview?.isDropping && dragPreview.dropTarget
-      ? dragPreview.dropTarget
-      : dragPreview?.position;
-
   return (
     <div className="board-area">
       <p className="game-objective">
@@ -207,8 +196,8 @@ export default function GameBoard({
       <p className="sr-only" id={instructionsId}>
         Select a piece in the tray with Enter or Space. Arrow keys move between
         squares. Enter or Space places the selected piece so it covers the
-        current square. Delete or Backspace removes a piece. D rotates one
-        way, S the other; F flips. Escape cancels selection.
+        current square. Delete or Backspace removes a piece. D rotates one way,
+        S the other; F flips. Escape cancels selection.
       </p>
       <p className="sr-only" id={shapeId}>
         {selectedTransform && activePiece
@@ -286,82 +275,48 @@ export default function GameBoard({
               )}
             </div>
           ))}
-          {preview && previewPiece && (
+          {preview && availablePiece && selectedTransform && (
             <div
-              className={[
-                "ghost",
-                preview.valid ? null : "invalid",
-                draggingPieceId ? null : "outline",
-              ]
+              className={["ghost", preview.valid ? null : "invalid", "outline"]
                 .filter(Boolean)
                 .join(" ")}
               aria-hidden="true"
               style={
                 {
-                  "--block-color": PIECE_COLORS[previewPiece],
+                  "--block-color": PIECE_COLORS[availablePiece],
                 } as CSSProperties
               }
             >
-              {(() => {
-                const state = pieceStates[previewPiece];
-                const transform = getTransformFor(
-                  previewPiece,
-                  state.rotation,
-                  state.flipped,
-                );
-                return transform.cells.map((cell, idx) => (
-                  <div
-                    key={idx}
-                    className="ghost-cell block-cell"
-                    style={{
-                      gridColumn: preview.origin.x + cell.x + 1,
-                      gridRow: preview.origin.y + cell.y + 1,
-                    }}
-                  />
-                ));
-              })()}
+              {selectedTransform.cells.map((cell, idx) => (
+                <div
+                  key={idx}
+                  className="ghost-cell block-cell"
+                  style={{
+                    gridColumn: preview.origin.x + cell.x + 1,
+                    gridRow: preview.origin.y + cell.y + 1,
+                  }}
+                />
+              ))}
             </div>
           )}
         </div>
-        {dragPreview && dragPreviewTransform && (
-          <div className="drag-preview-layer">
-            <div
-              className={[
-                "drag-preview",
-                dragPreview.isDropping ? "dropping" : null,
-              ]
-                .filter(Boolean)
-                .join(" ")}
-              style={
-                {
-                  "--drag-x": `${dragPreviewPosition?.x ?? 0}px`,
-                  "--drag-y": `${dragPreviewPosition?.y ?? 0}px`,
-                  "--drag-cell": `${dragPreview.cell}px`,
-                  "--drag-gap": `${dragPreview.gap}px`,
-                  "--drag-cols": dragPreviewTransform.width,
-                  "--drag-rows": dragPreviewTransform.height,
-                  "--drag-offset-x": `${dragPreview.offset.x}px`,
-                  "--drag-offset-y": `${dragPreview.offset.y}px`,
-                  "--drag-scale": dragPreview.scale,
-                  "--block-color": PIECE_COLORS[dragPreview.pieceId],
-                } as CSSProperties
-              }
-            >
-              <div className="drag-preview-grid">
-                {dragPreviewTransform.cells.map((cell, idx) => (
-                  <div
-                    key={idx}
-                    className="drag-cell block-cell"
-                    style={{
-                      gridColumn: cell.x + 1,
-                      gridRow: cell.y + 1,
-                    }}
-                  />
-                ))}
-              </div>
-            </div>
-          </div>
-        )}
+        <Playfield
+          motion={motion}
+          state={{
+            board,
+            puzzleId,
+            pieceStates,
+            solved,
+            outline:
+              preview && availablePiece && selectedTransform
+                ? {
+                    ...preview,
+                    pieceId: availablePiece,
+                    transform: selectedTransform,
+                  }
+                : null,
+          }}
+        />
         {overlay ? <div className="board-overlay">{overlay}</div> : null}
         {solved && (
           <div className="celebration" aria-hidden="true">
@@ -386,19 +341,23 @@ export default function GameBoard({
             {showHintNotice ? (
               <span key={`hint-${hintNotice.sequence}`}>
                 {hintNotice.text}{" "}
-                {hintNotice.takeBack && board.placements[hintNotice.takeBack] && (
-                  <button
-                    type="button"
-                    className="inline-action"
-                    onClick={() => {
-                      takeBack(hintNotice.takeBack!);
-                      onHintDone?.();
-                    }}
-                  >
-                    Take back the{" "}
-                    {PIECES.find((piece) => piece.id === hintNotice.takeBack)?.name}
-                  </button>
-                )}
+                {hintNotice.takeBack &&
+                  board.placements[hintNotice.takeBack] && (
+                    <button
+                      type="button"
+                      className="inline-action"
+                      onClick={() => {
+                        takeBack(hintNotice.takeBack!);
+                        onHintDone?.();
+                      }}
+                    >
+                      Take back the{" "}
+                      {
+                        PIECES.find((piece) => piece.id === hintNotice.takeBack)
+                          ?.name
+                      }
+                    </button>
+                  )}
               </span>
             ) : feedback?.error ? (
               <span key={feedback.sequence}>{feedback.text}</span>
@@ -420,7 +379,9 @@ export default function GameBoard({
                 <button
                   type="button"
                   className="inline-action"
-                  onClick={() => window.dispatchEvent(new Event(OPEN_HELP_EVENT))}
+                  onClick={() =>
+                    window.dispatchEvent(new Event(OPEN_HELP_EVENT))
+                  }
                 >
                   How to play
                 </button>

@@ -11,6 +11,9 @@ const megingjordDir =
   process.env.MEGINGJORD_DIR ?? resolve(__dirname, "../../../megingjord");
 // E2E_NO_MEGINGJORD=1 runs only the single-player specs, without starting
 // megingjord (e.g. CI without access to that repo).
+const webPort = Number(process.env.E2E_PORT ?? 3000);
+const gamePort = Number(process.env.E2E_GAME_PORT ?? 2567);
+const origin = `http://localhost:${webPort}`;
 const withMegingjord = !process.env.E2E_NO_MEGINGJORD;
 
 export default defineConfig({
@@ -23,17 +26,17 @@ export default defineConfig({
   retries: 0,
   reporter: [["list"]],
   use: {
-    baseURL: "http://localhost:3000",
+    baseURL: origin,
     trace: "retain-on-failure",
   },
   webServer: [
     ...(withMegingjord ? [megingjordServer()] : []),
     {
-      command: "pnpm exec next dev -p 3000",
+      command: `pnpm exec next dev -p ${webPort}`,
       cwd: __dirname,
       // Don't load the shared Thorstein Games bar from production in tests.
-      env: { NEXT_PUBLIC_TG_BAR_SRC: "" },
-      url: "http://localhost:3000/blocker-rush",
+      env: { NEXT_PUBLIC_TG_BAR_SRC: "", NEXT_PUBLIC_DEV_GAME_PORT: String(gamePort) },
+      url: `${origin}/blocker-rush`,
       timeout: 60_000,
       reuseExistingServer: true,
     },
@@ -42,9 +45,10 @@ export default defineConfig({
 
 function megingjordServer() {
   return {
-    command: "pnpm dev",
+    // The dev script frees port 2567, even when a different port is selected.
+    command: "pnpm exec ts-node-dev --transpile-only src/index.ts",
     cwd: megingjordDir,
-    url: "http://localhost:2567/health",
+    url: `http://localhost:${gamePort}/health`,
     timeout: 60_000,
     reuseExistingServer: true,
     // Megingjord's per-IP matchmake rate limit (default 15 req/10s,
@@ -54,6 +58,6 @@ function megingjordServer() {
     // (create/join/joinById) then reject client-side with no visible
     // error, which looks like a UI bug but is actually the guard doing
     // its job. Loosen it only for this local test server.
-    env: { MATCHMAKE_RATE_MAX: "1000" },
+    env: { MATCHMAKE_RATE_MAX: "1000", PORT: String(gamePort), CORS_ORIGIN: origin },
   };
 }

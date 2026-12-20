@@ -287,6 +287,10 @@ export default function InteractiveGridBackground() {
 
     const render = (timestamp: number) => {
       animationFrame = 0;
+      if (document.body.classList.contains("piece-in-hand")) {
+        activeCells.clear();
+        pointer.seen = false;
+      }
       const deltaSeconds = Math.min((timestamp - lastFrameTime) / 1000, 0.1);
       lastFrameTime = timestamp;
 
@@ -306,7 +310,7 @@ export default function InteractiveGridBackground() {
     }
 
     const handlePointerMove = (event: PointerEvent) => {
-      if (reducedMotion) return;
+      if (reducedMotion || document.body.classList.contains("piece-in-hand")) return;
       scheduleRender();
       const { clientX, clientY } = event;
 
@@ -324,7 +328,7 @@ export default function InteractiveGridBackground() {
     };
 
     const handlePointerDown = (event: PointerEvent) => {
-      if (reducedMotion) return;
+      if (reducedMotion || document.body.classList.contains("piece-in-hand")) return;
       scheduleRender();
       const { clientX, clientY } = event;
       pointer.seen = true;

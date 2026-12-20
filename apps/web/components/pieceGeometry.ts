@@ -138,7 +138,7 @@ export const getPieceVisualCenterPx = (
 export const isPointerOutsideBoard = (
   clientX: number,
   clientY: number,
-  rect: DOMRect,
+  rect: Pick<DOMRect, "left" | "right" | "top" | "bottom">,
 ) =>
   clientX < rect.left ||
   clientX > rect.right ||

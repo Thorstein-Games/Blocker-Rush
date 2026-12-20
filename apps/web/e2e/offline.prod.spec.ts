@@ -68,6 +68,7 @@ test("the game works offline after one visit", async ({ browser }) => {
 
     // Precached pages load and play without the network.
     await page.reload();
+    await expect(page.locator("canvas.playfield")).toBeVisible();
     await expect(page.locator(".board-cell.blocker")).toHaveCount(7);
     await page.getByRole("button", { name: "Hint", exact: true }).click();
     // The hint focuses its square on the next frame: wait for that, or Enter
@@ -77,6 +78,7 @@ test("the game works offline after one visit", async ({ browser }) => {
     await expect(page.locator(".board-cell.piece").first()).toBeVisible();
 
     await page.goto("/blocker-rush/casual?p=A2A4D1D2F4F5F6");
+    await expect(page.locator("canvas.playfield")).toBeVisible();
     await expect(page.locator(".board-cell.blocker")).toHaveCount(7);
 
     await page.goto("/blocker-rush/daily");
