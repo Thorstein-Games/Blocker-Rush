@@ -1,12 +1,13 @@
+import { withBasePath } from "../lib/basePath";
+import catalog from "../lib/catalog.json";
 import DailyGame from "../components/DailyGame";
 import SeoContent from "../components/SeoContent";
 import { type Faq, buildPageMetadata, videoGameJsonLd } from "../lib/seo";
 
 export const metadata = buildPageMetadata({
-  title: "Play Genius Square Online – Free Daily Puzzle & Multiplayer | Blocker Rush",
+  title: catalog.title,
   absoluteTitle: true,
-  description:
-    "Play Genius Square online for free with Blocker Rush. Solve today's daily puzzle, practice unlimited boards, or race friends in multiplayer: fit 9 pieces around 7 blockers on a 6×6 board. No download or sign-up.",
+  description: catalog.description,
   path: "/",
 });
 
@@ -74,6 +75,21 @@ export default function HomePage() {
           casual mode, or play Genius Square online multiplayer: race friends
           or other players in real time on the same board.
         </p>
+        <figure style={{ maxWidth: 320, margin: "1.5rem auto", textAlign: "center" }}>
+          <video
+            controls
+            playsInline
+            preload="none"
+            width={720}
+            height={720}
+            style={{ display: "block", width: "100%", height: "auto", borderRadius: 12 }}
+            aria-label="Blocker Rush: watch how it works"
+            poster={withBasePath("/promo.webp")}
+          >
+            <source src={withBasePath("/promo.mp4")} type="video/mp4" />
+          </video>
+          <figcaption style={{ marginTop: "0.5rem" }}>Watch how it works</figcaption>
+        </figure>
       </SeoContent>
     </>
   );

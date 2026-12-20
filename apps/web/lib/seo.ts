@@ -1,3 +1,4 @@
+import catalog from "./catalog.json";
 import type { Metadata } from "next";
 import { BASE_PATH } from "./basePath";
 
@@ -69,7 +70,7 @@ type PagePath = `/${string}` | "/";
 export const pageUrl = (path: PagePath): string =>
   path === "/" ? SITE_URL : `${SITE_URL}${path}`;
 
-const socialImageUrl = `${SITE_URL}/opengraph-image`;
+const socialImageUrl = `${SITE_URL}/og-image.jpg`;
 
 type BuildPageMetadataInput = {
   /** Shown in search results; the layout template appends " | Blocker Rush". */
@@ -109,7 +110,7 @@ export const buildPageMetadata = ({
           url: socialImageUrl,
           width: 1200,
           height: 630,
-          alt: `${SITE_NAME} logo`,
+          alt: catalog.imageAlt,
         },
       ],
     },
@@ -117,7 +118,7 @@ export const buildPageMetadata = ({
       card: "summary_large_image",
       title: fullTitle,
       description,
-      images: [`${SITE_URL}/twitter-image`],
+      images: [{ url: socialImageUrl, alt: catalog.imageAlt }],
     },
   };
 };
@@ -147,7 +148,8 @@ export const videoGameJsonLd = {
   name: SITE_NAME,
   alternateName: ALTERNATE_NAMES,
   url: SITE_URL,
-  description: SITE_DESCRIPTION,
+  description: catalog.description,
+  keywords: catalog.keywords,
   image: socialImageUrl,
   inLanguage: "en-US",
   genre: ["Puzzle", "Logic"],
