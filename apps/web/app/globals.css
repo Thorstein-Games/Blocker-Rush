@@ -1264,11 +1264,6 @@ tg-footer {
 .context-timer {
   font-variant-numeric: tabular-nums;
 }
-.game-objective {
-  margin: 0;
-  font-size: 1rem;
-  text-align: center;
-}
 .board-area {
   gap: 12px;
   max-width: 100%;
@@ -1279,13 +1274,8 @@ tg-footer {
   padding-inline: 4px;
 }
 .board-feedback {
-  margin: 0;
   font-size: 0.875rem;
   line-height: 1.4;
-}
-.board-feedback {
-  min-height: 2.8em;
-  margin-top: 0;
   color: var(--text);
 }
 .board-feedback.error {
@@ -1413,7 +1403,6 @@ tg-footer {
   }
   .puzzle-workspace > .pieces-area {
     grid-column: 2;
-    padding-top: 32px;
   }
   .puzzle-workspace .pieces-grid {
     display: grid;
@@ -1858,7 +1847,7 @@ tg-footer {
   opacity: 0.25;
 }
 
-/* Small text buttons inside a message line ("How to play", "Take back"). */
+/* Take back a piece from a hint. */
 .inline-action {
   display: inline;
   padding: 0;

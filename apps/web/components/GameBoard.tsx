@@ -9,7 +9,6 @@ import {
   type Placement,
 } from "@blocker-rush/shared";
 import { PIECE_COLORS } from "./pieceColors";
-import { OPEN_HELP_EVENT } from "./GameHeader";
 import { placementCovering } from "./pieceGeometry";
 import type { HintNotice } from "./useHint";
 import WinnerFireworks from "./multiplayer/WinnerFireworks";
@@ -190,9 +189,6 @@ export default function GameBoard({
 
   return (
     <div className="board-area">
-      <p className="game-objective">
-        Fill every empty square with all 9 pieces.
-      </p>
       <p className="sr-only" id={instructionsId}>
         Select a piece in the tray with Enter or Space. Arrow keys move between
         squares. Enter or Space places the selected piece so it covers the
@@ -368,25 +364,8 @@ export default function GameBoard({
                 "Hint: these squares are occupied. Remove the pieces in the outlined area first."
               )
             ) : feedback ? (
-              <span key={feedback.sequence}>{feedback.text}</span>
-            ) : availablePiece && activePiece ? (
-              `${activePiece.name} selected. Tap the board to place it; Rotate or Flip to fit.`
-            ) : Object.values(board.placements).filter(Boolean).length > 0 ? (
-              "To take a piece back, tap it in the tray. Undo works too."
-            ) : (
-              <>
-                Pick a piece, then tap where it goes.{" "}
-                <button
-                  type="button"
-                  className="inline-action"
-                  onClick={() =>
-                    window.dispatchEvent(new Event(OPEN_HELP_EVENT))
-                  }
-                >
-                  How to play
-                </button>
-              </>
-            )}
+              <span className="sr-only" key={feedback.sequence}>{feedback.text}</span>
+            ) : null}
           </div>
         )}
       </div>

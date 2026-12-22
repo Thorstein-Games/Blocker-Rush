@@ -113,9 +113,6 @@ const howToPlayPanel = (
 );
 const howToPlayTitle = "How to Play";
 
-/** Dispatch on window to open How to Play from elsewhere on the page. */
-export const OPEN_HELP_EVENT = "blockerRush:open-help";
-
 export default function GameHeader({
   mode,
   title = "Blocker Rush",
@@ -147,17 +144,6 @@ export default function GameHeader({
   useEffect(() => {
     if (mode !== "multiplayer") autoTour();
   }, [mode]);
-
-  // The board's "How to play" link opens this dialog.
-  useEffect(() => {
-    const open = () => {
-      triggerRef.current = document.activeElement as HTMLElement;
-      setIsMenuOpen(false);
-      setOpenPanel("howToPlay");
-    };
-    window.addEventListener(OPEN_HELP_EVENT, open);
-    return () => window.removeEventListener(OPEN_HELP_EVENT, open);
-  }, []);
 
   useEffect(() => {
     if (!openPanel && !isMenuOpen) return;

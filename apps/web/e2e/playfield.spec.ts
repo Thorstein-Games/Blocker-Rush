@@ -32,6 +32,7 @@ test("touch reach, cancel, invalid placement and undo", async ({ page }, info) =
   };
   const line = page.getByRole("button", { name: "Select Long Line" });
   await line.tap();
+  await expect(page.locator(".board-feedback")).toBeHidden();
   await page.getByRole("button", { name: "Rotate", exact: true }).tap();
   // The left column and right column have blockers. B1 through B4 are free.
   await drag(line, cell(19));
