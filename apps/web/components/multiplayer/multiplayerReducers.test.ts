@@ -25,6 +25,7 @@ const inRoom = (): MultiplayerState => ({
     p1: {
       playerId: "p1",
       name: "Alice",
+      avatar: "fox.gold@k3f9x2ab7mqd",
       connected: true,
       ready: true,
       currentRoundIndex: 0,
@@ -67,7 +68,7 @@ describe("multiplayer reducers", () => {
   it("round_start resets the round for known and unknown players", () => {
     const msg = { roundIndex: 1, puzzleId: "A3C3C4D1F1F5F6", startTime: 42 };
     const known = applyRoundStart(inRoom(), { ...msg, playerId: "p1" });
-    expect(known.players.p1).toMatchObject({ name: "Alice", currentRoundIndex: 1 });
+    expect(known.players.p1).toMatchObject({ name: "Alice", avatar: "fox.gold@k3f9x2ab7mqd", currentRoundIndex: 1 });
     expect(known.players.p1!.round).toEqual({
       roundIndex: 1,
       puzzleId: "A3C3C4D1F1F5F6",
@@ -78,7 +79,7 @@ describe("multiplayer reducers", () => {
     });
 
     const unknown = applyRoundStart(inRoom(), { ...msg, playerId: "p9" });
-    expect(unknown.players.p9).toMatchObject({ playerId: "p9", name: "p9", connected: true });
+    expect(unknown.players.p9).toMatchObject({ playerId: "p9", name: "p9", avatar: "", connected: true });
   });
 
   it("player_state keeps puzzle/start time within a round and falls back to the round def", () => {
@@ -162,7 +163,7 @@ describe("multiplayer reducers", () => {
     );
     expect(next.clockOffsetMs).toBe(500);
     expect(next.match).toMatchObject({ matchId: "m_1", startTime: 900, countdownMs: 0 });
-    expect(next.players.p1).toMatchObject({ name: "Alice", lastAppliedSeq: 5, connected: true });
+    expect(next.players.p1).toMatchObject({ name: "Alice", avatar: "", lastAppliedSeq: 5, connected: true });
     expect(next.players.p1!.round!.placedPieces).toEqual([placement]);
   });
 

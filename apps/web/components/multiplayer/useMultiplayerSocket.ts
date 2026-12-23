@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import * as Colyseus from "colyseus.js";
 import { track } from "../../lib/analytics";
+import { joinIdentity } from "../../lib/identity";
 import type { MatchSettings, ServerMessages } from "@blocker-rush/protocol";
 import type { PieceId } from "@blocker-rush/shared";
 import {
@@ -158,6 +159,7 @@ export function useMultiplayerSocket() {
           nextPlayers[sessionId] = {
             playerId: sessionId,
             name: p.playerName,
+            avatar: p.avatar ?? "",
             connected: p.isConnected,
             ready: p.isReady,
             currentRoundIndex: previous?.currentRoundIndex ?? 0,
@@ -208,6 +210,7 @@ export function useMultiplayerSocket() {
         $(player).listen("isConnected", () => syncPlayersFromSchema());
         $(player).listen("isReady", () => syncPlayersFromSchema());
         $(player).listen("playerName", () => syncPlayersFromSchema());
+        $(player).listen("avatar", () => syncPlayersFromSchema());
         syncPlayersFromSchema();
       });
       // Rebuilding the full map from `room.state.players.forEach(...)` here
@@ -304,6 +307,7 @@ export function useMultiplayerSocket() {
       "spectator_left",
       "chat",
       "pong",
+      "stats_recorded",
     ]) {
       room.onMessage(type, () => {});
     }
@@ -328,7 +332,10 @@ export function useMultiplayerSocket() {
       const client = clientRef.current;
       if (!client) return;
       try {
-        const room = await client.joinOrCreate("blocker_rush", { playerName: name });
+        const identity = await joinIdentity(name);
+        // Left the page (or the lobby reconnected) meanwhile.
+        if (clientRef.current !== client) return;
+        const room = await client.joinOrCreate("blocker_rush", { playerName: name, ...identity });
         attachGameRoom(room);
         track("Multiplayer Join Public");
       } catch (error) {
@@ -346,8 +353,9 @@ export function useMultiplayerSocket() {
       const client = clientRef.current;
       if (!client || !roomCode.trim()) return;
       try {
-        const roomId = await resolveRoomCode(roomCode);
-        const room = await client.joinById(roomId, { playerName: name });
+        const [roomId, identity] = await Promise.all([resolveRoomCode(roomCode), joinIdentity(name)]);
+        if (clientRef.current !== client) return;
+        const room = await client.joinById(roomId, { playerName: name, ...identity });
         attachGameRoom(room);
         track("Multiplayer Join Code");
       } catch (error) {
@@ -365,7 +373,9 @@ export function useMultiplayerSocket() {
       const client = clientRef.current;
       if (!client) return;
       try {
-        const room = await client.create("blocker_rush", { playerName: name, settings, private: true });
+        const identity = await joinIdentity(name);
+        if (clientRef.current !== client) return;
+        const room = await client.create("blocker_rush", { playerName: name, settings, private: true, ...identity });
         attachGameRoom(room);
         track("Multiplayer Create Private", { rounds: settings.rounds });
       } catch (error) {
@@ -403,6 +413,10 @@ export function useMultiplayerSocket() {
 
   const setDisplayName = useCallback((name: string) => {
     gameRoomRef.current?.send("update_player_name", { newName: name });
+  }, []);
+
+  const setAvatar = useCallback((avatar: string) => {
+    gameRoomRef.current?.send("update_avatar", { avatar });
   }, []);
 
   const startMatch = useCallback(() => {
@@ -496,6 +510,7 @@ export function useMultiplayerSocket() {
       leaveRoom,
       setReady,
       setDisplayName,
+      setAvatar,
       startMatch,
       updateSettings,
       requestSync,
@@ -515,6 +530,7 @@ export function useMultiplayerSocket() {
       leaveRoom,
       setReady,
       setDisplayName,
+      setAvatar,
       startMatch,
       updateSettings,
       requestSync,

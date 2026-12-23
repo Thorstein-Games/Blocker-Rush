@@ -5,12 +5,14 @@ import type { Difficulty } from "@blocker-rush/shared";
 import { difficultyOptions } from "@blocker-rush/shared";
 import { useMultiplayerStore } from "./MultiplayerStore";
 import { withBasePath } from "../../lib/basePath";
+import PlayerAvatar from "./PlayerAvatar";
 
 export default function MultiplayerRoomLobby() {
   const {
     state,
     setReady,
     setDisplayName,
+    setAvatar,
     startMatch,
     kickPlayer,
     updateSettings,
@@ -117,6 +119,13 @@ const applyHostSettings = (
         {players.map((player) => (
           <div className="room-row" key={player.playerId}>
             <div className="room-row-main">
+              <PlayerAvatar
+                value={player.avatar}
+                name={player.name}
+                onChange={
+                  player.playerId === state.selfPlayerId ? setAvatar : undefined
+                }
+              />
               {player.playerId === state.selfPlayerId && (
                 <button
                   className="room-name-edit-button"
@@ -289,6 +298,9 @@ const applyHostSettings = (
         )}
       </div>
       {shareStatus && <div className="notice">{shareStatus}</div>}
+      {state.status === "lobby" && state.roomCode && (
+        <tg-friends game="blocker-rush" code={state.roomCode}></tg-friends>
+      )}
     </section>
   );
 }

@@ -39,6 +39,7 @@ export const applyRoundStart: Reducer<"round_start"> = (prev, data) => {
         : {
             playerId: data.playerId,
             name: data.playerId,
+            avatar: "",
             connected: true,
             ready: false,
             currentRoundIndex: data.roundIndex,
@@ -62,6 +63,7 @@ export const applyPlayerState: Reducer<"player_state"> = (prev, data) => {
       [data.playerId]: {
         playerId: data.playerId,
         name: player?.name ?? data.playerId,
+        avatar: player?.avatar ?? "",
         connected: player?.connected ?? true,
         ready: player?.ready ?? false,
         currentRoundIndex: roundIndex,
@@ -133,6 +135,7 @@ export const applyStateSync = (
     players[p.playerId] = {
       playerId: p.playerId,
       name: p.name,
+      avatar: previous?.avatar ?? "",
       connected: previous?.connected ?? true,
       ready: previous?.ready ?? false,
       currentRoundIndex: p.currentRoundIndex,

@@ -15,6 +15,12 @@ type TgElement = DetailedHTMLProps<HTMLAttributes<HTMLElement>, HTMLElement> & {
   name?: string;
   /** <tg-icon>: what the icon means, for screen readers (otherwise hidden from them). */
   label?: string;
+  /** <tg-avatar>: the player's avatar from the room. */
+  value?: string;
+  /** <tg-avatar>: "" for a button that changes it (fires "tg:avatar"). */
+  editable?: string;
+  /** <tg-friends>: the room to invite friends to. */
+  code?: string;
 };
 
 declare module "react" {
@@ -25,6 +31,8 @@ declare module "react" {
       "tg-more-games": TgElement;
       "tg-ad": TgElement;
       "tg-icon": TgElement;
+      "tg-avatar": TgElement;
+      "tg-friends": TgElement;
     }
   }
 }

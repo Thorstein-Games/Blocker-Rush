@@ -29,6 +29,8 @@ export type RoundSnapshot = {
 export type TrackedPlayer = {
   playerId: string;
   name: string;
+  /** "penguin.gold.top-hat", plus "@<public id>" for a signed-in player; "" for none. */
+  avatar: string;
   connected: boolean;
   ready: boolean;
   currentRoundIndex: number;
