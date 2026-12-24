@@ -122,8 +122,9 @@ test.describe("Blocker Rush multiplayer (Megingjord transport)", () => {
     await host.getByRole("button", { name: "Create Private Room" }).click();
     await expect(roomCodeOf(host)).not.toHaveText("", { timeout: 10_000 });
     const code = await roomCodeOf(host).innerText();
-    // Friends to invite, while the room waits (drawn by the bar's script).
-    await expect(host.locator("tg-friends")).toHaveAttribute("code", code);
+    // The invite panel, while the room waits (drawn by the bar's script).
+    await expect(host.locator("tg-invite")).toHaveAttribute("code", code);
+    await expect(host.locator("tg-invite")).toHaveAttribute("url", new RegExp(`/blocker-rush/multiplayer\\?room=${code}$`));
     // An id someone sends themselves is dropped: only the server gives them.
     const guest = await open("owl.pink@k3f9x2ab7mqd");
     await guest.locator("#room-code").fill(code);

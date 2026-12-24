@@ -44,9 +44,13 @@ export default function MultiplayerRoomLobby() {
     }
   }, [selfPlayer?.name]);
 
+  // Only drawn in a room, so never on the server.
+  const roomUrl = () =>
+    `${window.location.origin}${withBasePath(`/multiplayer?room=${state.roomCode}`)}`;
+
   const handleShareRoom = async () => {
     if (!state.roomCode) return;
-    const url = `${window.location.origin}${withBasePath(`/multiplayer?room=${state.roomCode}`)}`;
+    const url = roomUrl();
     try {
       if (navigator.share) {
         await navigator.share({ text: url, url });
@@ -111,6 +115,7 @@ const applyHostSettings = (
           onClick={handleCopyRoomCode}
           disabled={!state.roomCode}
           title="Copy room code"
+          data-tg-secret=""
         >
           {state.roomCode}
         </button>
@@ -275,13 +280,6 @@ const applyHostSettings = (
         <button
           className="button secondary"
           type="button"
-          onClick={handleShareRoom}
-        >
-          Share Room Link
-        </button>
-        <button
-          className="button secondary"
-          type="button"
           onClick={() => setReady(!(selfPlayer?.ready ?? false))}
         >
           {selfPlayer?.ready ? "Unready" : "Ready"}
@@ -298,8 +296,23 @@ const applyHostSettings = (
         )}
       </div>
       {shareStatus && <div className="notice">{shareStatus}</div>}
+      {/* The shared invite panel from tg-bar.js: QR code, link and friends to
+          invite. Its child shows instead until the script loads. */}
       {state.status === "lobby" && state.roomCode && (
-        <tg-friends game="blocker-rush" code={state.roomCode}></tg-friends>
+        <tg-invite
+          game="blocker-rush"
+          code={state.roomCode}
+          url={roomUrl()}
+          players={players.length}
+        >
+          <button
+            className="button secondary"
+            type="button"
+            onClick={handleShareRoom}
+          >
+            Share Room Link
+          </button>
+        </tg-invite>
       )}
     </section>
   );

@@ -19,8 +19,10 @@ type TgElement = DetailedHTMLProps<HTMLAttributes<HTMLElement>, HTMLElement> & {
   value?: string;
   /** <tg-avatar>: "" for a button that changes it (fires "tg:avatar"). */
   editable?: string;
-  /** <tg-friends>: the room to invite friends to. */
+  /** <tg-invite>: the room to invite to, its link and how many are in it. */
   code?: string;
+  url?: string;
+  players?: number;
 };
 
 declare module "react" {
@@ -32,7 +34,7 @@ declare module "react" {
       "tg-ad": TgElement;
       "tg-icon": TgElement;
       "tg-avatar": TgElement;
-      "tg-friends": TgElement;
+      "tg-invite": TgElement;
     }
   }
 }
