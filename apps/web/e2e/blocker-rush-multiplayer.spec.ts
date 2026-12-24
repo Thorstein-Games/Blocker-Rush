@@ -103,6 +103,46 @@ test.describe("Blocker Rush multiplayer (Megingjord transport)", () => {
     await guestContext.close();
   });
 
+  test("players see each other's avatars, and can change their own in the room", async ({ browser }) => {
+    const open = async (avatar: string) => {
+      const context = await browser.newContext();
+      const page = await context.newPage();
+      // The bar's script isn't loaded in tests: stand in for its API.
+      await page.addInitScript((mine) => {
+        (window as unknown as { TG: unknown }).TG = {
+          sync: () => ({ save() {} }),
+          avatar: { mine: () => mine },
+          joinOptions: async () => ({ avatar: mine }),
+        };
+      }, avatar);
+      await page.goto("/blocker-rush/multiplayer");
+      return page;
+    };
+    const host = await open("fox.gold.crown");
+    await host.getByRole("button", { name: "Create Private Room" }).click();
+    await expect(roomCodeOf(host)).not.toHaveText("", { timeout: 10_000 });
+    const code = await roomCodeOf(host).innerText();
+    // The invite panel, while the room waits (drawn by the bar's script).
+    await expect(host.locator("tg-invite")).toHaveAttribute("code", code);
+    await expect(host.locator("tg-invite")).toHaveAttribute("url", new RegExp(`/blocker-rush/multiplayer\\?room=${code}$`));
+    // An id someone sends themselves is dropped: only the server gives them.
+    const guest = await open("owl.pink@k3f9x2ab7mqd");
+    await guest.locator("#room-code").fill(code);
+    await guest.getByRole("button", { name: "Join by Code" }).click();
+    const avatars = (page: Page) => page.locator(".room-row tg-avatar");
+    await expect(avatars(guest).nth(0)).toHaveAttribute("value", "fox.gold.crown");
+    await expect(avatars(host).nth(1)).toHaveAttribute("value", "owl.pink");
+    await expect(avatars(host).nth(0)).toHaveAttribute("editable", "");
+    await expect(avatars(host).nth(1)).not.toHaveAttribute("editable");
+
+    await avatars(host).nth(0).evaluate((el) =>
+      el.dispatchEvent(new CustomEvent("tg:avatar", { detail: { avatar: "frog.blue" }, bubbles: true })),
+    );
+    await expect(avatars(guest).nth(0)).toHaveAttribute("value", "frog.blue");
+    await host.context().close();
+    await guest.context().close();
+  });
+
   test("host kicking a player removes them and returns them to the lobby landing view", async ({
     browser,
   }) => {

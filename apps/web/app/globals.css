@@ -232,6 +232,12 @@ tg-icon:not(:defined) {
   vertical-align: -0.25em;
 }
 
+/* Players' avatars (<tg-avatar>, tg-bar.js) likewise. */
+tg-avatar:not(:defined) {
+  display: inline-block;
+  flex: none;
+}
+
 
 tg-footer {
   position: relative;

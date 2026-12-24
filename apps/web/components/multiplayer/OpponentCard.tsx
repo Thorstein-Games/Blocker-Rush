@@ -2,6 +2,7 @@
 
 import { useMemo } from "react";
 import type { TrackedPlayer } from "./useMultiplayerSocket";
+import PlayerAvatar from "./PlayerAvatar";
 import { buildMiniCells, formatMs } from "./multiplayerViewUtils";
 
 type OpponentCardProps = {
@@ -21,7 +22,10 @@ export default function OpponentCard({ player, showSplits }: OpponentCardProps) 
   return (
     <article className="opponent-card">
       <header>
-        <strong>{player.name}</strong>
+        <span className="player-id">
+          <PlayerAvatar value={player.avatar} name={player.name} />
+          <strong>{player.name}</strong>
+        </span>
         <span className="pieces-hint">
           Round {player.currentRoundIndex + 1}
         </span>

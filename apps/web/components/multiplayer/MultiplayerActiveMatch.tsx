@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import { PIECE_COLORS } from "../pieceColors";
 import MultiplayerBoardPanel from "./MultiplayerBoardPanel";
 import OpponentCard from "./OpponentCard";
+import PlayerAvatar from "./PlayerAvatar";
 import { useMultiplayerStore } from "./MultiplayerStore";
 import { buildMiniCells, formatMs } from "./multiplayerViewUtils";
 
@@ -178,17 +179,23 @@ export default function MultiplayerActiveMatch() {
                   key={entry.player.playerId}
                 >
                   <header className="multiplayer-finished-board-header">
-                    <strong>
-                      {entry.player.name}
-                      {entry.isWinner && (
-                        <tg-icon
-                          class="multiplayer-winner-crown"
-                          name="crown"
-                          label="Winner"
-                          title="Winner"
-                        />
-                      )}
-                    </strong>
+                    <span className="player-id">
+                      <PlayerAvatar
+                        value={entry.player.avatar}
+                        name={entry.player.name}
+                      />
+                      <strong>
+                        {entry.player.name}
+                        {entry.isWinner && (
+                          <tg-icon
+                            class="multiplayer-winner-crown"
+                            name="crown"
+                            label="Winner"
+                            title="Winner"
+                          />
+                        )}
+                      </strong>
+                    </span>
                     <span className="pieces-hint">
                       Round {entry.player.currentRoundIndex + 1}
                     </span>

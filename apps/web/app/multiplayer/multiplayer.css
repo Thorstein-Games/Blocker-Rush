@@ -57,6 +57,29 @@
   min-width: 0;
 }
 
+.player-avatar {
+  flex: none;
+  width: 36px;
+  height: 36px;
+}
+
+.player-id {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.player-id strong {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.opponent-card .player-avatar {
+  width: 28px;
+  height: 28px;
+}
+
 .room-name-edit-button {
   border: 1px solid var(--border-soft);
   background: transparent;
