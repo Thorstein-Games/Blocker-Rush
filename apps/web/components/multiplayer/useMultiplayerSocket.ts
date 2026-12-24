@@ -313,6 +313,27 @@ export function useMultiplayerSocket() {
     }
 
     room.send("client_ready");
+    if (typeof window !== "undefined") {
+      // Expose only chat operations. The shared panel can load before or after the room.
+      const events = new EventTarget();
+      for (const type of ["chat", "chat_sync", "chat_notice"]) {
+        room.onMessage(type, (detail) => events.dispatchEvent(new CustomEvent(type, { detail })));
+      }
+      const shareChat = () => window.dispatchEvent(new CustomEvent("tg:chat-room", {
+        detail: {
+          id: room.roomId,
+          events,
+          sync: () => room.send("chat_sync", {}),
+          send: (text: string) => room.send("chat", { text }),
+        },
+      }));
+      window.addEventListener("tg:chat-ready", shareChat);
+      room.onLeave(() => {
+        window.removeEventListener("tg:chat-ready", shareChat);
+        events.dispatchEvent(new Event("leave"));
+      });
+      shareChat();
+    }
   }, []);
 
   // --- Actions ---
