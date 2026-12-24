@@ -112,7 +112,7 @@ test.describe("Blocker Rush multiplayer (Megingjord transport)", () => {
         (window as unknown as { TG: unknown }).TG = {
           sync: () => ({ save() {} }),
           avatar: { mine: () => mine },
-          accessToken: async () => null,
+          joinOptions: async () => ({ avatar: mine }),
         };
       }, avatar);
       await page.goto("/blocker-rush/multiplayer");

@@ -16,14 +16,12 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-const tg = (token: string | null) => ({ avatar: { mine: (name: string) => `fox.gold.${name}` }, accessToken: async () => token });
+const tg = { joinOptions: async (name: string) => ({ avatar: `fox.gold.${name}`, accessToken: "token" }) };
 
 describe("joinIdentity", () => {
-  it("sends the avatar, and a signed-in player's token", async () => {
-    page.TG = tg("token");
+  it("sends what the bar says", async () => {
+    page.TG = tg;
     expect(await joinIdentity("bo")).toEqual({ avatar: "fox.gold.bo", accessToken: "token" });
-    page.TG = tg(null);
-    expect(await joinIdentity("bo")).toEqual({ avatar: "fox.gold.bo" });
   });
 
   it("is empty at once without the bar", async () => {
@@ -33,7 +31,7 @@ describe("joinIdentity", () => {
 
   it("waits for a bar that's still loading", async () => {
     const joining = joinIdentity("bo");
-    page.TG = tg("token");
+    page.TG = tg;
     page.dispatchEvent(new Event("tg:ready"));
     expect(await joining).toMatchObject({ accessToken: "token" });
   });
@@ -45,11 +43,10 @@ describe("joinIdentity", () => {
     const slow = joinIdentity("bo");
     await vi.advanceTimersByTimeAsync(1500);
     expect(await slow).toEqual({});
-    page.TG = { avatar: tg("").avatar, accessToken: () => new Promise(() => {}) };
-    const stuck = joinIdentity("bo");
-    await vi.advanceTimersByTimeAsync(3000);
-    expect(await stuck).toEqual({ avatar: "fox.gold.bo" });
-    page.TG = { accessToken: () => Promise.reject(new Error("no")) };
+    // A bar from before joinOptions, and one that fails.
+    page.TG = {};
+    expect(await joinIdentity("bo")).toEqual({});
+    page.TG = { joinOptions: () => Promise.reject(new Error("no")) };
     expect(await joinIdentity("bo")).toEqual({});
   });
 });

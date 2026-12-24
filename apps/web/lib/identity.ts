@@ -8,40 +8,27 @@
 export type Identity = { avatar?: string; accessToken?: string };
 
 type TG = {
-  avatar?: { mine(name: string): string };
-  accessToken?(): Promise<string | null>;
+  joinOptions?(name: string): Promise<Identity>;
 };
 
 const readTG = () => (window as unknown as { TG?: TG }).TG;
-
-const within = <T>(ms: number, promise: Promise<T>): Promise<T | undefined> =>
-  Promise.race([
-    promise.catch(() => undefined),
-    new Promise<undefined>((resolve) => setTimeout(() => resolve(undefined), ms)),
-  ]);
 
 /** The bar's API, waiting a moment for its script: a room link joins on load. */
 const loadTG = async (): Promise<TG | undefined> => {
   const script = document.querySelector('script[src*="tg-bar.js"]');
   if (readTG() || !script) return readTG();
-  await within(
-    1500,
-    new Promise<void>((resolve) => {
-      window.addEventListener("tg:ready", () => resolve(), { once: true });
-      script.addEventListener("error", () => resolve(), { once: true });
-    }),
-  );
+  await new Promise<void>((resolve) => {
+    window.addEventListener("tg:ready", () => resolve(), { once: true });
+    script.addEventListener("error", () => resolve(), { once: true });
+    setTimeout(resolve, 1500);
+  });
   return readTG();
 };
 
-/** Join options for `name`. Never throws, and never holds a join up for long. */
+/** Join options for `name`. Never throws; the bar never holds a join up for long. */
 export const joinIdentity = async (name: string): Promise<Identity> => {
   try {
-    const tg = await loadTG();
-    if (!tg) return {};
-    const avatar = tg.avatar?.mine(name);
-    const accessToken = tg.accessToken ? await within(3000, tg.accessToken()) : null;
-    return { ...(avatar ? { avatar } : {}), ...(accessToken ? { accessToken } : {}) };
+    return (await (await loadTG())?.joinOptions?.(name)) ?? {};
   } catch {
     return {};
   }
