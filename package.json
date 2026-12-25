@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "scripts": {
     "prepare": "sh .githooks/install",
-    "check:push": "pnpm verify && pnpm test:e2e && pnpm test:e2e:prod && pnpm build",
+    "check:push": "pnpm verify && E2E_PORT=3189 E2E_GAME_PORT=3190 E2E_NO_MEGINGJORD= pnpm test:e2e && pnpm test:e2e:prod && pnpm build",
     "dev": "pnpm -F web dev",
     "build": "pnpm -F web build",
     "start": "pnpm -F web start",
