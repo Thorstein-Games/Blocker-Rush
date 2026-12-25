@@ -12,6 +12,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 1,
     },
     {
+      url: pageUrl("/how-to-play"),
+      changeFrequency: "monthly",
+      priority: 0.7,
+    },
+    {
       url: pageUrl("/daily"),
       lastModified: now,
       changeFrequency: "daily",

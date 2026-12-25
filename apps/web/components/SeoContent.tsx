@@ -12,6 +12,7 @@ type SeoContentProps = {
 
 const modeLinks = [
   { href: "/", label: "Daily puzzle" },
+  { href: "/how-to-play", label: "Rules and common questions" },
   { href: "/daily", label: "Past daily puzzles" },
   { href: "/casual", label: "Casual practice" },
   { href: "/multiplayer", label: "Multiplayer" },
