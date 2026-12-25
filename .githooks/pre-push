@@ -1,0 +1,23 @@
+#!/bin/sh
+set -eu
+
+# Git sends one line per ref. Check the current commit once, even with tags.
+head=$(git rev-parse HEAD)
+check=false
+while read -r local_ref local_sha remote_ref remote_sha; do
+  case "$local_sha" in *[!0]*) ;; *) continue ;; esac
+  case "$remote_ref" in refs/heads/*) ;; *) continue ;; esac
+  if [ "$local_sha" != "$head" ]; then
+    echo "Check out $local_ref before pushing it so the tests cover that commit." >&2
+    exit 1
+  fi
+  check=true
+done
+[ "$check" = true ] || exit 0
+
+# Test programs may invoke Git in a sibling repository.
+unset $(git rev-parse --local-env-vars)
+if command -v corepack >/dev/null 2>&1; then
+  exec corepack pnpm run check:push
+fi
+exec pnpm run check:push

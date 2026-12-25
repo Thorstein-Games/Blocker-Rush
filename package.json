@@ -3,6 +3,8 @@
   "private": true,
   "version": "0.1.0",
   "scripts": {
+    "prepare": "sh .githooks/install",
+    "check:push": "pnpm verify && pnpm test:e2e && pnpm test:e2e:prod && pnpm build",
     "dev": "pnpm -F web dev",
     "build": "pnpm -F web build",
     "start": "pnpm -F web start",

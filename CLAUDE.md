@@ -76,10 +76,10 @@ Plausible, off unless `NEXT_PUBLIC_PLAUSIBLE_DOMAIN` is set at build time (not s
 - Specs fail on any console error, so a React hydration warning in dev fails them too.
 - `e2e/offline.prod.spec.ts` starts and kills its own `next start` on :3301 to go offline: Playwright's `setOffline` doesn't stop a service worker's own fetches in Chromium, so it would pass without testing anything.
 
-## CI
+## Local checks
 
-`.github/workflows/ci.yml` runs `pnpm verify` and the Playwright suite on every PR. megingjord is private: the e2e job checks it out only if the repo has a `MEGINGJORD_TOKEN` secret, and otherwise runs with `E2E_NO_MEGINGJORD=1`. The megingjord drift check doesn't run in CI.
+Run `pnpm check:push` locally before publishing. The Git hook runs the same checks on each branch push. Install dependencies in `../megingjord` for the multiplayer and shared rules checks.
 
 `.impeccable/` holds Impeccable design-critique snapshots (the skill lives in the thorstein-games-website repo); it skips the Netlify build too.
 
-Netlify builds the site from `main` (base and publish directory in the Netlify UI). `netlify.toml` holds the build command (`pnpm -F web build`, which overrides the UI's) and an `ignore` command: pushes that change just docs, tests (`*.test.ts(x)`, `e2e/`, `packages/shared/tests/`), CI, dev scripts or tool settings skip the Netlify build, to save build credits. Paths in it are repo-root based (`:/`); add new test-only paths there. Anything else, including `package.json`, still builds. Deploy previews for pull requests don't build unless the branch's latest commit message has `[preview]` in it (Netlify's build minutes are limited; the repo is public, so GitHub Actions CI on pull requests costs nothing and still runs).
+Netlify builds the site from `main` (base and publish directory in the Netlify UI). `netlify.toml` holds the build command (`pnpm -F web build`, which overrides the UI's) and an `ignore` command: pushes that change just docs, tests (`*.test.ts(x)`, `e2e/`, `packages/shared/tests/`), CI, dev scripts or tool settings skip the Netlify build, to save build credits. Paths in it are repo-root based (`:/`); add new test-only paths there. Anything else, including `package.json`, still builds. Deploy previews for pull requests don't build unless the branch's latest commit message has `[preview]` in it.

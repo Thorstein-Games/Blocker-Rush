@@ -1,0 +1,12 @@
+#!/bin/sh
+set -eu
+
+# Only configure this clone. Never displace hooks owned by the developer.
+[ -z "${CI:-}" ] && [ -e .git ] || exit 0
+current=$(git config --get core.hooksPath || :)
+[ "$current" != .githooks ] || exit 0
+if [ -n "$current" ] || [ -n "$(find "$(git rev-parse --git-common-dir)/hooks" -type f ! -name '*.sample' -print -quit 2>/dev/null)" ]; then
+  echo 'Existing Git hooks preserved. Run pnpm check:push from your pre-push hook.' >&2
+  exit 0
+fi
+git config --local core.hooksPath .githooks
