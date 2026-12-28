@@ -120,6 +120,25 @@ const applyHostSettings = (
           {state.roomCode}
         </button>
       </h2>
+      <div className="settings-actions">
+        {selfIsHost && (
+          <button
+            className="button"
+            type="button"
+            onClick={startMatch}
+            disabled={players.length < 2}
+          >
+            Start Match
+          </button>
+        )}
+        <button
+          className="button secondary"
+          type="button"
+          onClick={() => setReady(!(selfPlayer?.ready ?? false))}
+        >
+          {selfPlayer?.ready ? "Unready" : "Ready"}
+        </button>
+      </div>
       <div className="multiplayer-room-list">
         {players.map((player) => (
           <div className="room-row" key={player.playerId}>
@@ -276,25 +295,6 @@ const applyHostSettings = (
           )}
         </div>
       )}
-      <div className="settings-actions">
-        <button
-          className="button secondary"
-          type="button"
-          onClick={() => setReady(!(selfPlayer?.ready ?? false))}
-        >
-          {selfPlayer?.ready ? "Unready" : "Ready"}
-        </button>
-        {selfIsHost && (
-          <button
-            className="button"
-            type="button"
-            onClick={startMatch}
-            disabled={players.length < 2}
-          >
-            Start Match
-          </button>
-        )}
-      </div>
       {shareStatus && <div className="notice">{shareStatus}</div>}
       {/* The shared invite panel from tg-bar.js: QR code, link and friends to
           invite. Its child shows instead until the script loads. */}
