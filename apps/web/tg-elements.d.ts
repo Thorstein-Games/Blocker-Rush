@@ -8,7 +8,9 @@ type TgElement = DetailedHTMLProps<HTMLAttributes<HTMLElement>, HTMLElement> & {
   // React 18 writes `className` on custom elements as a literal attribute, so
   // use `class` on these tags.
   class?: string;
-  format?: "banner" | "box" | "rail";
+  format?: "banner" | "box" | "rail" | "strip";
+  /** <tg-ad format="strip" play>: shown above the board during a game, on phones at least this tall (default 656). */
+  play?: number | string;
   beside?: string;
   side?: "left" | "right";
   /** <tg-icon>: an icon name from thorsteingames.com/tg-icons/index.json. */
