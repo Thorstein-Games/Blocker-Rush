@@ -426,6 +426,8 @@ function DailyFrame({
           </div>
         }
       />
+      {/* Phones only: tg-bar.js turns it on. */}
+      <tg-ad game="blocker-rush" format="strip" play=""></tg-ad>
       <section className="game-layout">
         <div className="game-center puzzle-workspace">
           <div

@@ -2073,3 +2073,44 @@ input::placeholder {
 .tour-replay {
   margin-top: 16px;
 }
+
+/* The ad strip above the board on phones (tg-bar.js turns it on). The board and
+   tray give up its height, so the whole puzzle stays on screen, and grow back on
+   taller phones. A finished puzzle has its own ad. */
+tg-ad[play] {
+  display: none;
+}
+.page:not(:has(.finish-ad)) > tg-ad[play]:state(on) {
+  display: block;
+}
+@media (max-width: 600px) {
+  .page:not(:has(.finish-ad)):has(> tg-ad[play]:state(on)) {
+    .board-shell {
+      padding: 8px;
+      border-radius: 18px;
+    }
+    .board {
+      --cell: clamp(34px, min(13vw, (100svh - 426px) / 6), 60px);
+    }
+    .board-area {
+      gap: 4px;
+    }
+    .pieces-area,
+    .pieces-tray {
+      --tray-cell: clamp(17px, (100svh - 480px) / 10, 22px);
+      gap: 4px;
+      padding-block: 4px;
+    }
+    .pieces-header {
+      margin-bottom: 2px;
+    }
+    .pieces-grid {
+      gap: 2px 4px;
+      min-height: clamp(126px, 100svh - 533px, 156px);
+    }
+    .game-layout,
+    .puzzle-workspace {
+      gap: 6px;
+    }
+  }
+}

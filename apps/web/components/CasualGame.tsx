@@ -355,6 +355,8 @@ function CasualGameLayout() {
         settingsTitle="Casual Settings"
         settingsPanel={settingsContent}
       />
+      {/* Phones only: tg-bar.js turns it on. */}
+      <tg-ad game="blocker-rush" format="strip" play=""></tg-ad>
       <section className="game-layout">
         <div className="game-center puzzle-workspace">
           <div className="game-context-strip">

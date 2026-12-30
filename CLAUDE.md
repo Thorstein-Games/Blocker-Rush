@@ -61,6 +61,7 @@ To add or change a message: edit `packages/protocol/src/messages.ts`, sync, then
 - The service worker only handles `/blocker-rush/*`, so offline the bar is simply missing.
 - Icons (`<tg-icon name="…">`, drawn by `tg-bar.js`): the hub's shared set, used instead of decorative emoji (rules and adding one: the hub's CLAUDE.md). Empty in tests (no script), so tests find text by words.
 - Ads (`<tg-ad>`, rules and options in the thorstein-games-website CLAUDE.md): `layout.tsx` has a `rail` beside `main.page` (every page; from 1200px wide and 672px tall `.page` keeps 192px free on the right for it) and a `banner` between `.app-shell` and the footer; a `box` (`.finish-ad`) sits under each "Play a different game", and one (`.waiting-ad`) under the multiplayer room while players wait (`MultiplayerRoomShell`). Never on the board or tray, or mid-match except the rail beside it. React 18 writes `className` on custom elements as a literal attribute, so the `tg-*` tags take `class`. Check placements with `?tgads=preview`.
+- On phones tg-bar.js also turns on an ad strip (`<tg-ad format="strip" play>`, under the header of the daily, casual and multiplayer games). While it shows (`:state(on)`) `globals.css` sizes the board and tray so the whole puzzle fits a standard iPhone (393×659) without scrolling, and they grow back on taller phones. A finished puzzle hides it, since `.finish-ad` is there. Measure again if the layout changes.
 
 ## Analytics
 

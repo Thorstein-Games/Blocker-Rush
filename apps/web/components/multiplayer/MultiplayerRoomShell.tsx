@@ -88,11 +88,17 @@ export default function MultiplayerRoomShell() {
         <>
           <MultiplayerRoomLobby />
           {/* Players wait here for friends to join: an ad under the room,
-              clear of its buttons. Never during a match. */}
+              clear of its buttons. */}
           <tg-ad game="blocker-rush" format="box" class="waiting-ad"></tg-ad>
         </>
       )}
-      {isInActiveGame && <MultiplayerActiveMatch />}
+      {isInActiveGame && (
+        <>
+          {/* Phones only: tg-bar.js turns it on, and the results hide it. */}
+          <tg-ad game="blocker-rush" format="strip" play=""></tg-ad>
+          <MultiplayerActiveMatch />
+        </>
+      )}
     </main>
   );
 }
