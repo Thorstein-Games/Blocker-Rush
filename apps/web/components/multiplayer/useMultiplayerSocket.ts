@@ -32,12 +32,31 @@ import {
 
 export type { MultiplayerState, TrackedPlayer } from "./multiplayerTypes";
 
+const delays = [500, 1000, 2000, 4000, ...Array<number>(15).fill(8000)];
+
+function seatId() {
+  const key = "blocker-rush.seat";
+  const id = Array.from(crypto.getRandomValues(new Uint8Array(16)), (n) => n.toString(16).padStart(2, "0")).join("");
+  try {
+    const existing = sessionStorage.getItem(key);
+    if (existing) return existing;
+    sessionStorage.setItem(key, id);
+  } catch {
+    // The current page can still reclaim its seat with storage disabled.
+  }
+  return id;
+}
+
 export function useMultiplayerSocket() {
   const [state, setState] = useState<MultiplayerState>(createInitialState);
   const clientRef = useRef<Colyseus.Client | null>(null);
   const lobbyRoomRef = useRef<GameRoom | null>(null);
   const gameRoomRef = useRef<GameRoom | null>(null);
   const clientSeqRef = useRef(0);
+  const generation = useRef(0);
+  const cancelRejoin = useCallback(() => { generation.current++; }, []);
+  const lobbyRetries = useRef(0);
+  const [playerId] = useState(seatId);
   // Bumped by retryLobby to run the lobby connection again.
   const [lobbyAttempt, setLobbyAttempt] = useState(0);
 
@@ -53,7 +72,27 @@ export function useMultiplayerSocket() {
     patchSeatReservationShim(client);
     clientRef.current = client;
 
+    return () => {
+      cancelRejoin();
+      gameRoomRef.current?.leave();
+      gameRoomRef.current = null;
+      clientRef.current = null;
+    };
+  }, [cancelRejoin]);
+
+  useEffect(() => {
+    const client = clientRef.current!;
     let disposed = false;
+    let timer: ReturnType<typeof setTimeout>;
+    function offline() {
+      if (disposed) return;
+      lobbyRoomRef.current = null;
+      setState((prev) => ({ ...prev, connected: false, lobbyOffline: true }));
+      const delay = delays[lobbyRetries.current++];
+      if (delay !== undefined) {
+        timer = setTimeout(() => setLobbyAttempt((n) => n + 1), delay + Math.random() * 300);
+      }
+    }
 
     client
       .joinOrCreate("lobby", {})
@@ -63,6 +102,9 @@ export function useMultiplayerSocket() {
           return;
         }
         lobbyRoomRef.current = room;
+        lobbyRetries.current = 0;
+        room.onLeave(offline);
+        room.onMessage("lobby_joined", () => {});
         setState((prev) => ({
           ...prev,
           connected: true,
@@ -108,18 +150,15 @@ export function useMultiplayerSocket() {
         });
       })
       .catch((error) => {
-        console.error("Failed to connect to lobby:", error);
-        if (disposed) return;
-        setState((prev) => ({ ...prev, connected: false, lobbyOffline: true }));
+        if (!disposed && !lobbyRetries.current) console.error("Failed to connect to lobby:", error);
+        offline();
       });
 
     return () => {
       disposed = true;
       lobbyRoomRef.current?.leave();
       lobbyRoomRef.current = null;
-      gameRoomRef.current?.leave();
-      gameRoomRef.current = null;
-      clientRef.current = null;
+      clearTimeout(timer);
     };
   }, [lobbyAttempt]);
 
@@ -128,8 +167,13 @@ export function useMultiplayerSocket() {
     if (!lobby) return Promise.reject(new Error("Not connected to lobby"));
 
     return new Promise((resolve, reject) => {
+      const timer = setTimeout(() => {
+        off();
+        reject(new Error("Lobby timed out"));
+      }, 8000);
       const handler = (payload: { success: boolean; roomCode?: string; roomId?: string; error?: string }) => {
         if (payload.roomCode !== roomCode.trim().toUpperCase()) return;
+        clearTimeout(timer);
         off();
         if (payload.success && payload.roomId) {
           resolve(payload.roomId);
@@ -144,7 +188,9 @@ export function useMultiplayerSocket() {
 
   // --- Game room connection: message handlers, schema sync ---
 
-  const attachGameRoom = useCallback((room: GameRoom) => {
+  const attachGameRoom = useCallback(function attach(room: GameRoom, name: string) {
+    const ticket = ++generation.current;
+    let removed = false;
     gameRoomRef.current?.removeAllListeners();
     gameRoomRef.current?.leave();
     gameRoomRef.current = room;
@@ -284,13 +330,42 @@ export function useMultiplayerSocket() {
 
     room.onMessage("player_removed", (data: ServerMessages["player_removed"]) => {
       if (data.sessionId === room.sessionId) {
+        removed = true;
         setState((prev) => applySelfRemoved(prev, data));
       }
     });
 
-    room.onLeave(() => {
-      setState((prev) => applyRoomLeft(prev));
+    room.onMessage("kicked", () => { removed = true; });
+    room.onLeave(async (reason) => {
+      if (gameRoomRef.current !== room) return;
       gameRoomRef.current = null;
+      const client = clientRef.current;
+      if (client && !removed && reason !== 1000 && reason !== 4000) {
+        setState((prev) => ({ ...prev, error: "Reconnecting to your game…" }));
+        for (const delay of delays) {
+          await new Promise((resolve) => setTimeout(resolve, delay + Math.random() * 300));
+          if (ticket !== generation.current) return;
+          try {
+            const identity = await joinIdentity(name);
+            if (ticket !== generation.current) return;
+            const next = await client.joinById(room.roomId, { playerName: name, playerId, ...identity });
+            if (ticket !== generation.current) return void next.leave();
+            attach(next, name);
+            return;
+          } catch {
+            // The previous server can still own this id during a deploy.
+          }
+        }
+      }
+      if (ticket !== generation.current) return;
+      setState((prev) => ({
+        ...applyRoomLeft(prev),
+        // Do not let the lobby's URL effect undo a kick or restart this loop.
+        leftRoomCode: prev.roomCode ?? prev.leftRoomCode,
+        error: removed ? "You were removed from the room."
+          : reason === 1000 || reason === 4000 ? "The connection closed."
+          : "Connection lost. Join again to resume.",
+      }));
     });
 
     // BaseGameRoom protocol messages we don't consume — players/host/status are
@@ -306,6 +381,7 @@ export function useMultiplayerSocket() {
       "spectator_joined",
       "spectator_left",
       "chat",
+      "chat_history",
       "pong",
       "stats_recorded",
     ]) {
@@ -334,7 +410,7 @@ export function useMultiplayerSocket() {
       });
       shareChat();
     }
-  }, []);
+  }, [playerId]);
 
   // --- Actions ---
 
@@ -356,8 +432,9 @@ export function useMultiplayerSocket() {
         const identity = await joinIdentity(name);
         // Left the page (or the lobby reconnected) meanwhile.
         if (clientRef.current !== client) return;
-        const room = await client.joinOrCreate("blocker_rush", { playerName: name, ...identity });
-        attachGameRoom(room);
+        const room = await client.joinOrCreate("blocker_rush", { playerName: name, playerId, ...identity });
+        if (clientRef.current !== client) return void room.leave();
+        attachGameRoom(room, name);
         track("Multiplayer Join Public");
       } catch (error) {
         setState((prev) => ({
@@ -366,7 +443,7 @@ export function useMultiplayerSocket() {
         }));
       }
     },
-    [attachGameRoom],
+    [attachGameRoom, playerId],
   );
 
   const joinByCode = useCallback(
@@ -376,8 +453,9 @@ export function useMultiplayerSocket() {
       try {
         const [roomId, identity] = await Promise.all([resolveRoomCode(roomCode), joinIdentity(name)]);
         if (clientRef.current !== client) return;
-        const room = await client.joinById(roomId, { playerName: name, ...identity });
-        attachGameRoom(room);
+        const room = await client.joinById(roomId, { playerName: name, playerId, ...identity });
+        if (clientRef.current !== client) return void room.leave();
+        attachGameRoom(room, name);
         track("Multiplayer Join Code");
       } catch (error) {
         setState((prev) => ({
@@ -386,7 +464,7 @@ export function useMultiplayerSocket() {
         }));
       }
     },
-    [attachGameRoom, resolveRoomCode],
+    [attachGameRoom, playerId, resolveRoomCode],
   );
 
   const createPrivate = useCallback(
@@ -396,8 +474,9 @@ export function useMultiplayerSocket() {
       try {
         const identity = await joinIdentity(name);
         if (clientRef.current !== client) return;
-        const room = await client.create("blocker_rush", { playerName: name, settings, private: true, ...identity });
-        attachGameRoom(room);
+        const room = await client.create("blocker_rush", { playerName: name, playerId, settings, private: true, ...identity });
+        if (clientRef.current !== client) return void room.leave();
+        attachGameRoom(room, name);
         track("Multiplayer Create Private", { rounds: settings.rounds });
       } catch (error) {
         setState((prev) => ({
@@ -406,10 +485,11 @@ export function useMultiplayerSocket() {
         }));
       }
     },
-    [attachGameRoom],
+    [attachGameRoom, playerId],
   );
 
   const leaveRoom = useCallback(() => {
+    generation.current++;
     clientSeqRef.current = 0;
     gameRoomRef.current?.leave();
     gameRoomRef.current = null;
