@@ -39,6 +39,39 @@ export default function MultiplayerPage() {
             friends.
           </li>
         </ul>
+        <h3>How a race works</h3>
+        <p>
+          A room holds up to eight players. When the host starts, everyone sees
+          the same blockers at the same moment. Each round has a fresh board.
+          Nobody can touch your pieces and you can&apos;t touch theirs, so the
+          only thing slowing you down is you.
+        </p>
+        <h3>Racing is a different skill</h3>
+        <ul>
+          <li>
+            <strong>Look before you grab.</strong> Three seconds spent finding
+            the tightest corner saves more time than placing the first piece
+            quickly.
+          </li>
+          <li>
+            <strong>Don&apos;t watch the others.</strong> Somebody with eight
+            pieces down may have to take five of them up again. An almost full
+            board isn&apos;t nearly finished until the last piece fits.
+          </li>
+          <li>
+            <strong>Undo little and often.</strong> If the last two pieces
+            won&apos;t go, lift the three nearest to the gap instead of clearing
+            everything.
+          </li>
+        </ul>
+        <h3>Setting up a fair match</h3>
+        <p>
+          If one of you plays every day, begin with easy boards. They have many
+          solutions, which leaves more to luck and gives a newcomer a chance.
+          Make the rounds harder as you go and finish on an insane one. For a
+          group of mixed ages, five short rounds are kinder than one long one,
+          because nobody is out of the game for long.
+        </p>
         <p>
           No sign-up or download is needed. Enter a name and start playing on
           your phone or computer.

@@ -49,6 +49,36 @@ export default function CasualPage() {
           Every board has a puzzle ID, so you can replay one or send it to a
           friend.
         </p>
+        <h3>A 15-minute training session</h3>
+        <ol>
+          <li>
+            <strong>Two easy boards, no hurry.</strong> Say the name of the
+            space you&apos;re filling: a corner, a dead end, an open block. You&apos;re
+            training your eyes, not your hands.
+          </li>
+          <li>
+            <strong>One medium board, big pieces first.</strong> Put down the
+            Long Line, the Square, the Fork and the Shift before anything
+            smaller. Notice which one caused the trouble.
+          </li>
+          <li>
+            <strong>The same board again.</strong> Use its puzzle ID, and begin
+            in a different place.
+          </li>
+          <li>
+            <strong>One hard board against the clock.</strong> If you&apos;re
+            still stuck after five minutes, clear it and start with the piece
+            you placed last.
+          </li>
+        </ol>
+        <h3>When to move up a level</h3>
+        <p>
+          Move up when you finish three boards in a row without clearing the
+          whole grid. Go back down whenever it stops being fun. The step from
+          medium to hard is the big one. With a dozen solutions you can often
+          repair a mistake at the end, and with four you usually have to spot it
+          much earlier.
+        </p>
       </SeoContent>
     </>
   );
